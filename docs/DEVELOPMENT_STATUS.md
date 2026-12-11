@@ -24,12 +24,19 @@ Last updated: 2026-12-11
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
 | Phase 0 | Project initialization | In progress | Android Gradle project, launcher placeholder, and Gradle wrapper committed. Build and runtime verification remain. |
-| Phase 1 | Unit domain model | Not started | |
+| Phase 1 | Unit domain model | In progress | Category and unit models plus centralized V1.0 catalog committed; build verification pending. |
 | Phase 2 | Conversion engine | Not started | |
 | Phase 3 | Basic UI | Not started | |
 | Phase 4 | Core interactions | Not started | |
 | Phase 5 | Quality and compatibility | Not started | Test execution currently deferred |
 | Phase 6 | Release and handover | Not started | |
+
+## Phase 1 implementation snapshot
+
+- [x] Unit categories defined with stable IDs and canonical base-unit IDs.
+- [x] Unit definition model added with separate linear and temperature conversion metadata.
+- [x] Centralized catalog added for length, weight, area, and temperature (23 units).
+- [ ] Build and runtime verification pending; current Windows Java environment is not yet suitable for this project's Gradle build.
 
 ## Phase 0 implementation snapshot
 
@@ -57,10 +64,10 @@ Last updated: 2026-12-11
 
 ## Immediate next actions
 
-1. Open the project in Android Studio and sync Gradle.
-2. Build the debug APK and launch the placeholder app on an emulator or device.
-3. Mark Phase 0 complete after successful build and launch.
-4. Implement the length unit definitions and first conversion workflow.
+1. Continue implementation without changing the existing Windows Java environment.
+2. Implement the independent conversion engine, including linear conversions and temperature handling.
+3. Continue the basic conversion UI and first end-to-end workflow.
+4. When Mac mini M2 is available, perform Gradle sync, build, installation, and runtime verification; then update Phase 0 and implementation status.
 
 ## Known decisions and constraints
 
