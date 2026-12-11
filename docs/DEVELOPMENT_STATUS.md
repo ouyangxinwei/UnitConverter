@@ -31,7 +31,7 @@ Last updated: 2026-12-11
 | Phase 5 | Localization and automated test implementation | Done | Tests not run |
 | Phase 6 | Release configuration and guide | Done | APK not built or signed |
 | Phase 6.1 | V1.0 quality fixes | Implemented on main | Build, tests, and device verification pending |
-| Phase 7.0 | V1.0 usability refinement | First batch implemented | Build, tests, and device verification pending |
+| Phase 7.0 | V1.0 usability refinement | Two implementation batches complete | Build, tests, and device verification pending |
 
 ## Phase 6.1 — V1.0 quality fixes
 
@@ -49,7 +49,7 @@ Last updated: 2026-12-11
 ### Locale-aware input
 - [x] Parse the active locale's decimal separator.
 - [x] Reject grouping separators in input to avoid ambiguous interpretation.
-- [x] Limit input length to 64 characters.
+- [x] Limit input length to 64 characters in parser and input control.
 - [x] Limit scientific-notation exponent magnitude to 1000.
 - [x] Retain the active input locale when the user changes units or category.
 
@@ -59,6 +59,7 @@ Last updated: 2026-12-11
 - [x] Add negative and zero conversion cases.
 - [x] Add locale decimal separator cases.
 - [x] Add ambiguous grouping, overlong input, and exponent boundary cases.
+- [x] Add large-number formatting coverage.
 - [ ] Execute JVM tests.
 - [ ] Build Debug and Release variants.
 
@@ -70,6 +71,7 @@ Last updated: 2026-12-11
 
 ## Phase 7.0 — V1.0 usability refinement
 
+### Batch 1 — state and accessibility
 - [x] Restore the current input from ViewModel state when the Activity is recreated.
 - [x] Ignore the category Spinner's initial selection callback so restored unit choices are not reset.
 - [x] Keep the cursor at the end when restoring the input text.
@@ -77,9 +79,19 @@ Last updated: 2026-12-11
 - [x] Associate visible field labels with their controls for accessibility services.
 - [x] Announce result and status changes through accessibility live regions.
 - [x] Add ViewModel regression tests for initial state, conversion, swap, category defaults, invalid input, and locale decimals.
-- [x] Remove the misleading hard-coded initial target-unit symbol from the layout.
 - [ ] Verify rotation / Activity recreation, keyboard behavior, and TalkBack on device.
-- [ ] Execute the new ViewModel tests with the full JVM regression suite.
+
+### Batch 2 — layout, selectors, and input feedback
+- [x] Give the result value the full available row width and place its unit symbol below it, reducing clipping on narrow screens.
+- [x] Allow long results to wrap across two lines without hyphenation.
+- [x] Add consistent custom selected-item and dropdown text layouts for category and unit selectors.
+- [x] Increase selector touch height to 56dp.
+- [x] Enforce the parser's 64-character input limit at the EditText as well.
+- [x] Disable Clear while the input is empty.
+- [x] Use distinct neutral, success, and error colors for status feedback.
+- [x] Clarify invalid-number guidance in English, Simplified Chinese, and Japanese.
+- [x] Add a regression test for very large formatted values.
+- [ ] Verify long unit names, large font scaling, and narrow-screen layouts on device.
 
 ## Earlier phase summary
 
