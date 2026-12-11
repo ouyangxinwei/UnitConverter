@@ -31,6 +31,7 @@ Last updated: 2026-12-11
 | Phase 5 | Localization and automated test implementation | Done | Tests not run |
 | Phase 6 | Release configuration and guide | Done | APK not built or signed |
 | Phase 6.1 | V1.0 quality fixes | Implemented on main | Build, tests, and device verification pending |
+| Phase 7.0 | V1.0 usability refinement | First batch implemented | Build, tests, and device verification pending |
 
 ## Phase 6.1 — V1.0 quality fixes
 
@@ -66,6 +67,16 @@ Last updated: 2026-12-11
 - [x] Keep release signing environment-based and secrets outside Git.
 - [ ] Verify launcher icon on API 24 and current Android versions.
 - [ ] Generate and verify APKs.
+
+## Phase 7.0 — V1.0 usability refinement
+
+- [x] Restore the current input from ViewModel state when the Activity is recreated.
+- [x] Keep the cursor at the end when restoring the input text.
+- [x] Make the keyboard Done action dismiss the keyboard and clear input focus.
+- [x] Associate visible field labels with their controls for accessibility services.
+- [x] Announce result and status changes through accessibility live regions.
+- [x] Remove the misleading hard-coded initial target-unit symbol from the layout.
+- [ ] Verify rotation / Activity recreation, keyboard behavior, and TalkBack on device.
 
 ## Earlier phase summary
 
