@@ -28,7 +28,6 @@
             android:id="@+id/categorySpinner"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="@drawable/spinner_background"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
         <TextView style="@style/SectionLabel" android:text="@string/amount_label" />
