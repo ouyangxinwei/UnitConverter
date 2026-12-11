@@ -16,7 +16,19 @@ class ConversionEngineTest {
     @Test fun convertsCelsiusToFahrenheit() = assertDecimal("32", "0", "celsius", "fahrenheit")
     @Test fun convertsCelsiusToKelvin() = assertDecimal("273.15", "0", "celsius", "kelvin")
     @Test fun convertsFahrenheitBackToCelsius() = assertDecimal("0", "32", "fahrenheit", "celsius")
-    @Test fun acceptsAbsoluteZero() = assertDecimal("0", "-273.15", "celsius", "kelvin")
+    @Test fun acceptsAbsoluteZeroInEveryTemperatureScale() {
+        assertDecimal("0", "-273.15", "celsius", "kelvin")
+        assertDecimal("-459.67", "-273.15", "celsius", "fahrenheit")
+        assertDecimal("-273.15", "-459.67", "fahrenheit", "celsius")
+        assertDecimal("0", "-459.67", "fahrenheit", "kelvin")
+        assertDecimal("-273.15", "0", "kelvin", "celsius")
+        assertDecimal("-459.67", "0", "kelvin", "fahrenheit")
+    }
+    @Test fun acceptsNegativeTemperaturesAboveAbsoluteZero() {
+        assertDecimal("-40", "-40", "celsius", "fahrenheit")
+        assertDecimal("-40", "-40", "fahrenheit", "celsius")
+        assertDecimal("233.15", "-40", "celsius", "kelvin")
+    }
     @Test fun supportsZeroAndNegativeLinearValues() {
         assertDecimal("0", "0", "meter", "centimeter")
         assertDecimal("-250", "-2.5", "meter", "centimeter")
@@ -54,12 +66,18 @@ class ConversionEngineTest {
         }
     }
 
-    @Test fun rejectsTemperatureBelowAbsoluteZero() {
-        val error = assertThrows(ConversionException::class.java) {
-            ConversionEngine.convert(BigDecimal("-273.16"), unit("celsius"), unit("kelvin"))
+    @Test fun rejectsTemperatureBelowAbsoluteZeroInEveryScale() {
+        val belowAbsoluteZero = listOf(
+            Triple("-273.16", "celsius", "kelvin"),
+            Triple("-459.68", "fahrenheit", "kelvin"),
+            Triple("-0.01", "kelvin", "celsius")
+        )
+        belowAbsoluteZero.forEach { (value, source, target) ->
+            val error = assertThrows(ConversionException::class.java) {
+                ConversionEngine.convert(BigDecimal(value), unit(source), unit(target))
+            }
+            assertEquals(ConversionException.Code.INVALID_TEMPERATURE, error.code)
         }
-        assertEquals(ConversionException.Code.INVALID_TEMPERATURE, error.code)
-
         val identityError = assertThrows(ConversionException::class.java) {
             ConversionEngine.convert(BigDecimal("-273.16"), unit("celsius"), unit("celsius"))
         }
