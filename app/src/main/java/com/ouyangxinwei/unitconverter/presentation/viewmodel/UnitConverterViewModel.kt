@@ -43,7 +43,9 @@ class UnitConverterViewModel : ViewModel() {
 
     fun selectCategory(category: UnitCategory) {
         val categoryUnits = UnitCatalog.forCategory(category)
-        val sourceId = category.baseUnitId
+        // Celsius is the familiar entry scale for people; Kelvin remains the
+        // canonical calculation base inside the conversion engine.
+        val sourceId = if (category == UnitCategory.TEMPERATURE) "celsius" else category.baseUnitId
         val defaultTarget = when (category) {
             UnitCategory.LENGTH -> "centimeter"
             UnitCategory.WEIGHT -> "gram"
