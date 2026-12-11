@@ -12,6 +12,7 @@ import java.util.Locale
 
 enum class ConversionUiError {
     EMPTY_INPUT,
+    INCOMPLETE_INPUT,
     NONE,
     INVALID_INPUT,
     INVALID_TEMPERATURE,
@@ -108,6 +109,7 @@ class UnitConverterViewModel : ViewModel() {
             state = state.copy(result = result.value, error = ConversionUiError.NONE)
         } catch (exception: ConversionException) {
             val error = when (exception.code) {
+                ConversionException.Code.INCOMPLETE_INPUT -> ConversionUiError.INCOMPLETE_INPUT
                 ConversionException.Code.INVALID_INPUT -> ConversionUiError.INVALID_INPUT
                 ConversionException.Code.INVALID_TEMPERATURE -> ConversionUiError.INVALID_TEMPERATURE
                 ConversionException.Code.UNIT_CATEGORY_MISMATCH -> ConversionUiError.CATEGORY_MISMATCH
