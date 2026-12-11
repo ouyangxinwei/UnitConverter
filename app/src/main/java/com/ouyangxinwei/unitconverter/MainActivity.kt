@@ -205,6 +205,7 @@ class MainActivity : Activity() {
 
         statusMessage.text = when (state.error) {
             ConversionUiError.EMPTY_INPUT -> getString(R.string.enter_value_hint)
+            ConversionUiError.INCOMPLETE_INPUT -> getString(R.string.input_incomplete_hint)
             ConversionUiError.NONE -> getString(R.string.conversion_success)
             ConversionUiError.INVALID_INPUT -> getString(R.string.error_invalid_input)
             ConversionUiError.INVALID_TEMPERATURE -> getString(R.string.error_invalid_temperature)
@@ -213,7 +214,7 @@ class MainActivity : Activity() {
             ConversionUiError.CALCULATION -> getString(R.string.error_calculation)
         }
         val statusColor = when (state.error) {
-            ConversionUiError.EMPTY_INPUT -> R.color.text_secondary
+            ConversionUiError.EMPTY_INPUT, ConversionUiError.INCOMPLETE_INPUT -> R.color.text_secondary
             ConversionUiError.NONE -> R.color.accent
             else -> R.color.text_error
         }
