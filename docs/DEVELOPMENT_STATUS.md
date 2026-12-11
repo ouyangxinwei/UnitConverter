@@ -28,7 +28,7 @@ Last updated: 2026-12-11
 | Phase 2 | Conversion engine | Implemented; verification pending | Linear and temperature conversion, input parsing, result model, and display formatting committed. |
 | Phase 3 | Basic UI | Implemented; verification pending | Category/unit selectors, numeric input, live result, error feedback, and unit swap committed. |
 | Phase 4 | Core interactions | Implemented; verification pending | Clipboard copy, clear input, disabled copy state for invalid/empty input, and feedback committed. |
-| Phase 5 | Quality and compatibility | Not started | Test execution currently deferred. |
+| Phase 5 | Quality, localization, compatibility | Implemented; verification pending | JVM unit tests, English/Chinese/Japanese resources, and keyboard/layout refinements committed. |
 | Phase 6 | Release and handover | Not started | |
 
 ## Phase 1 — Unit domain model
@@ -61,72 +61,70 @@ Implementation files:
 
 ## Phase 3 — Basic conversion screen
 
-- [x] Replace the initialization placeholder with the conversion screen.
 - [x] Category selector for length, weight/mass, area, and temperature.
 - [x] Source and target unit selectors populated from `UnitCatalog`.
-- [x] Numeric input field.
-- [x] Automatic recalculation as the input or selected units change.
-- [x] Connect the screen to `ConversionInputParser`, `ConversionEngine`, and `ConversionFormatter`.
-- [x] Display the target unit symbol and converted value.
-- [x] Display validation and conversion error messages.
-- [x] Add source/target swap interaction.
-- [x] Add reusable XML drawable backgrounds and screen styles.
+- [x] Numeric input and live conversion result.
+- [x] Validation and conversion error messages.
+- [x] Source/target swap interaction.
 - [ ] Build, emulator, and device verification pending.
-
-Main UI files:
-- `MainActivity.kt`
-- `res/layout/activity_main.xml`
-- `res/values/strings.xml`
-- `res/values/colors.xml`
-- `res/values/styles.xml`
-- `res/drawable/input_background.xml`
-- `res/drawable/spinner_background.xml`
-- `res/drawable/result_background.xml`
 
 ## Phase 4 — Core interactions
 
-- [x] Copy the formatted conversion result and target unit symbol to the Android clipboard.
-- [x] Show a success Toast after copying.
-- [x] Disable the copy action when input is empty or conversion is invalid.
-- [x] Clear the input field and let the existing text listener reset the displayed result and validation state.
-- [x] Keep result validity synchronized with each recalculation.
+- [x] Copy formatted result and target unit symbol to Android clipboard.
+- [x] Show copy-success feedback.
+- [x] Disable copy for empty or invalid input.
+- [x] Clear input and reset the result state.
 - [ ] Build and runtime verification pending.
 
-Implementation details:
-- Clipboard access is handled by `MainActivity` using Android's `ClipboardManager` and `ClipData`.
-- No storage, database, network, or additional dependency was introduced.
-- Copy payload is the displayed formatted number followed by the selected target unit symbol (for example, `100 cm`).
+## Phase 5 — Quality, localization, and compatibility
+
+### Automated test implementation
+
+- [x] Add JUnit 4 local JVM test dependency.
+- [x] Conversion engine tests: length, weight, area, temperature, absolute zero, invalid category.
+- [x] Input parser tests: decimal, sign, whitespace, exponent, malformed values.
+- [x] Formatter tests: rounding, trailing zeros, negative zero, locale symbols.
+- [x] Unit catalog tests: unique IDs, valid base units, all 23 entries.
+- [ ] Execute unit tests and record actual results (deferred).
+- [ ] Debug/Release build verification (deferred).
+
+### Localization and UI refinement
+
+- [x] English default resources.
+- [x] Simplified Chinese resources.
+- [x] Japanese resources.
+- [x] Set numeric input IME action to Done.
+- [x] Use system Spinner backgrounds to preserve native dropdown indicators.
+- [x] Keep the screen scrollable for smaller displays.
+- [ ] Verify translations and text fit on real devices.
+- [ ] Verify small screen, landscape, and font scaling.
+
+### Known limitations
+
+- Decimal input contract currently accepts a dot (.) as decimal separator; comma-decimal input is not supported.
+- UI and localization behavior have not yet been verified on devices.
+- Unit tests have been authored but not executed.
 
 ## First end-to-end workflow
 
-- [x] Length category is available and selected by default.
-- [x] Meter is selected as the default source unit.
-- [x] Centimeter is selected as the default target unit.
-- [x] Input is connected to the live conversion engine.
+- [x] Length category defaults to meter → centimeter.
+- [x] Input is connected to the conversion engine.
 - [x] Result is formatted and displayed with the target symbol.
 - [x] Copy action is implemented.
-- [ ] Confirm on a running app that input 1 displays 100 cm.
-- [ ] Confirm clipboard contains `100 cm` after tapping Copy result.
-
-## Phase 0 — Project initialization
-
-- [x] Root Gradle settings and plugin configuration.
-- [x] Android application module.
-- [x] Kotlin launcher Activity.
-- [x] XML resources and application theme.
-- [x] Gradle 8.9 wrapper scripts, properties, and wrapper JAR.
-- [ ] Gradle sync and debug build verified.
-- [ ] App installed and launched on an emulator/device.
+- [ ] Confirm 1 m displays 100 cm on a running app.
+- [ ] Confirm clipboard contains `100 cm`.
+- [ ] Run regression tests.
 
 ## Verification status
 
-**Build and runtime verification are still pending.** No Gradle build, emulator installation, runtime verification, or automated test execution is claimed. Source implementation through Phase 4 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
+**Build, automated test execution, emulator, and physical-device verification are pending.** No unexecuted test is claimed as passed. Source implementation through Phase 5 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
 
 ## Immediate next actions
 
-1. When the Mac mini M2 is available, perform Gradle sync, debug build, installation, and runtime verification.
+1. When the Mac mini M2 is available, run `./gradlew test`, `./gradlew assembleDebug`, and `./gradlew assembleRelease`.
 2. Verify the first workflow: 1 m → 100 cm → copy `100 cm`.
-3. Resume unit and device testing before release readiness.
+3. Check Chinese, Japanese, and English display, keyboard behavior, screen sizes, and font scaling.
+4. Resolve failures before Phase 6 release work.
 
 ## Constraints and decisions
 
