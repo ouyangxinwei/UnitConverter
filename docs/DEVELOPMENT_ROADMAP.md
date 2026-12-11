@@ -116,22 +116,27 @@ Acceptance:
 
 Goals:
 
-- Review numeric behavior and edge cases.
+- Review numeric behavior and edge cases with repeatable JVM unit tests.
 - Check keyboard and decimal input behavior.
-- Check multiple screen sizes.
-- Add or complete Chinese, Japanese, and English resources.
+- Check multiple screen sizes and font scaling.
+- Add complete Chinese, Japanese, and English resources.
 - Perform regression and device verification when testing resumes.
 - Resolve release-blocking issues.
 
 Deliverables:
 
-- V1.0 release candidate.
+- Local JVM tests for conversion, parsing, formatting, and catalog integrity.
+- English, Simplified Chinese, and Japanese string resources.
+- Refined keyboard action and scrollable layout.
+- V1.0 release candidate after verification.
 
 Acceptance:
 
+- Automated test suite passes when executed.
 - No known release-blocking issue.
 - Verification status is recorded honestly.
 - Localization resources are complete for the agreed languages.
+- Small-screen, landscape, and font-scaling behavior is verified.
 
 ## Phase 6 — Release and handover
 
