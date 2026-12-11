@@ -62,7 +62,7 @@ No database or remote repository is required for V1.0.
 
 ## 6. Android window behavior
 
-The app targets SDK 35. `MainActivity` opts into edge-to-edge layout and applies system-bar and display-cutout insets to the root ScrollView using AndroidX Core compatibility APIs. Device verification is still required for Android 14/15, gesture and three-button navigation, and cutout devices.
+The app targets SDK 35. `MainActivity` opts into edge-to-edge layout and applies system-bar, display-cutout, and IME insets to the root ScrollView using AndroidX Core compatibility APIs. The Activity uses resize behavior so the input remains usable when the keyboard is visible. Device verification is still required for Android 14/15, gesture and three-button navigation, and cutout devices.
 
 ## 7. Source structure
 
