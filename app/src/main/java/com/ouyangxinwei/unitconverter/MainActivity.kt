@@ -1,6 +1,8 @@
 package com.ouyangxinwei.unitconverter
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -11,6 +13,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import com.ouyangxinwei.unitconverter.data.units.UnitCatalog
 import com.ouyangxinwei.unitconverter.domain.converter.ConversionEngine
 import com.ouyangxinwei.unitconverter.domain.converter.ConversionException
@@ -27,8 +30,10 @@ class MainActivity : Activity() {
     private lateinit var resultValue: TextView
     private lateinit var resultUnit: TextView
     private lateinit var statusMessage: TextView
+    private lateinit var copyButton: Button
     private var selectedUnits: List<UnitDefinition> = emptyList()
     private var updatingSpinners = false
+    private var hasValidResult = false
     private val categories = UnitCategory.entries.toList()
     private val formatter = ConversionFormatter()
 
@@ -50,6 +55,8 @@ class MainActivity : Activity() {
         resultValue = findViewById(R.id.resultValue)
         resultUnit = findViewById(R.id.resultUnit)
         statusMessage = findViewById(R.id.statusMessage)
+        copyButton = findViewById(R.id.copyButton)
+        copyButton.isEnabled = false
     }
 
     private fun setupCategorySpinner() {
@@ -88,6 +95,20 @@ class MainActivity : Activity() {
                 targetSpinner.setSelection(from)
             }
         }
+        findViewById<Button>(R.id.clearButton).setOnClickListener {
+            inputField.text?.clear()
+            inputField.requestFocus()
+        }
+        copyButton.setOnClickListener { copyResultToClipboard() }
+    }
+
+    private fun copyResultToClipboard() {
+        if (!hasValidResult) return
+        val target = selectedUnits.getOrNull(targetSpinner.selectedItemPosition) ?: return
+        val textToCopy = "${resultValue.text} ${target.symbol}"
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.clipboard_label), textToCopy))
+        Toast.makeText(this, getString(R.string.copy_success), Toast.LENGTH_SHORT).show()
     }
 
     private fun updateUnits(category: UnitCategory) {
@@ -116,8 +137,7 @@ class MainActivity : Activity() {
         val rawInput = inputField.text?.toString().orEmpty()
         resultUnit.text = target.symbol
         if (rawInput.isBlank()) {
-            resultValue.text = getString(R.string.result_placeholder)
-            statusMessage.text = getString(R.string.enter_value_hint)
+            showUnavailableResult(getString(R.string.enter_value_hint))
             return
         }
         try {
@@ -125,18 +145,26 @@ class MainActivity : Activity() {
             val result = ConversionEngine.convert(value, source, target)
             resultValue.text = formatter.format(result.value)
             statusMessage.text = getString(R.string.conversion_success)
+            hasValidResult = true
+            copyButton.isEnabled = true
         } catch (exception: ConversionException) {
-            resultValue.text = getString(R.string.result_unavailable)
-            statusMessage.text = when (exception.code) {
+            val message = when (exception.code) {
                 ConversionException.Code.INVALID_INPUT -> getString(R.string.error_invalid_input)
                 ConversionException.Code.INVALID_TEMPERATURE -> getString(R.string.error_invalid_temperature)
                 ConversionException.Code.UNIT_CATEGORY_MISMATCH -> getString(R.string.error_category_mismatch)
                 ConversionException.Code.INVALID_CONVERSION_DEFINITION -> getString(R.string.error_conversion_definition)
             }
+            showUnavailableResult(message)
         } catch (exception: ArithmeticException) {
-            resultValue.text = getString(R.string.result_unavailable)
-            statusMessage.text = getString(R.string.error_calculation)
+            showUnavailableResult(getString(R.string.error_calculation))
         }
+    }
+
+    private fun showUnavailableResult(message: String) {
+        resultValue.text = getString(R.string.result_unavailable)
+        statusMessage.text = message
+        hasValidResult = false
+        copyButton.isEnabled = false
     }
 
     private fun categoryLabel(category: UnitCategory): String = when (category) {
