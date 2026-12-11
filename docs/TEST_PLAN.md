@@ -2,89 +2,85 @@
 
 ## Current execution decision
 
-The project owner has explicitly prioritized development speed and authorized temporarily skipping test execution.
+The project owner has prioritized implementation speed and authorized temporarily deferring test execution.
 
-This means:
-
-- Do not block initial implementation on running the full test suite.
-- Keep code structured so the conversion engine can be tested independently.
-- Keep the test plan and acceptance criteria documented.
-- Record tests as **not run / deferred** when they have not been executed.
+- Automated tests are implemented as local JVM tests where possible.
+- Do not block implementation on running the full suite during this approved period.
+- Record tests as **not run / deferred** until they are actually executed.
 - Never describe deferred tests as passed.
 
-## 1. Business logic verification
+## 1. Automated unit tests
 
-When test execution resumes, cover at least:
+Test source location: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 
-### Length
+### Conversion engine
 
-- 1 m = 100 cm.
-- 1 km = 1000 m.
-- 1 in = 2.54 cm.
-- Reverse conversions return the expected value.
+- Length: 1 m = 100 cm; 1 in = 2.54 cm.
+- Weight: 1 kg = 1000 g.
+- Area: 1 ha = 10000 m².
+- Temperature: 0 °C = 32 °F; 0 °C = 273.15 K.
+- Absolute zero is accepted; values below it are rejected.
+- Cross-category conversions are rejected.
 
-### Weight
+### Input parser
 
-- 1 kg = 1000 g.
-- 1 lb = 0.45359237 kg.
-- 1 oz = 28.349523125 g.
+- Integers, decimals, signed values, surrounding whitespace, and scientific notation.
+- Empty and whitespace-only values.
+- Malformed decimals, repeated signs, alphabetic input, and comma decimal input.
+- Current input contract uses a dot (.) as decimal separator.
 
-### Area
+### Result formatter
 
-- 1 m² = 10000 cm².
-- 1 ha = 10000 m².
-- 1 acre = 4046.8564224 m².
+- Trailing zero removal.
+- Configurable HALF_UP rounding.
+- Negative-zero normalization.
+- Locale-aware grouping and decimal symbols.
 
-### Temperature
+### Unit catalog
 
-- 0 °C = 32 °F.
-- 100 °C = 212 °F.
-- 0 °C = 273.15 K.
-- 32 °F = 0 °C.
-- Values below absolute zero are rejected or marked invalid.
+- Unique unit IDs.
+- Every category has a valid base unit in that category.
+- All 23 initial units are represented.
 
-## 2. Input validation
+## 2. Input and keyboard behavior
 
-Verify:
-
-- Empty input.
-- Leading and trailing whitespace.
-- Negative values where supported.
-- Decimal values.
-- Zero.
-- Very large and very small values.
-- Invalid characters.
-- Incomplete decimal input while typing.
-- Locale-specific decimal separator behavior.
-- Overflow and non-finite results.
+- Confirm the decimal keyboard is shown for the input field.
+- Confirm the Done action is available.
+- Confirm negative and decimal values can be entered.
+- Confirm incomplete input while typing displays a validation state without crashing.
+- The parser currently accepts a dot (.) as the decimal separator. Localized comma-decimal entry is not supported in this release.
 
 ## 3. UI and interaction verification
 
-Verify:
-
-- Category switching.
-- Source and target unit selection.
+- Category switching and unit list refresh.
+- Source and target selection.
 - Real-time conversion.
 - Swap units.
 - Clear input.
-- Copy result.
+- Copy result, including target symbol.
+- Copy disabled for empty or invalid input.
 - Correct empty and error states.
-- Keyboard behavior and screen rotation where applicable.
+- Small screen, landscape, and larger font/display scaling.
 
-## 4. Device and release verification
+## 4. Localization
+
+- Default English resources: `app/src/main/res/values/strings.xml`.
+- Simplified Chinese resources: `app/src/main/res/values-zh/strings.xml`.
+- Japanese resources: `app/src/main/res/values-ja/strings.xml`.
+- Verify all resource keys exist in all three locales and labels fit the screen.
+
+## 5. Device and release verification
 
 Before a stable release:
 
 - Build Debug and Release variants.
 - Install and launch on an emulator.
 - Install and launch on at least one physical device.
-- Check supported Android API level and screen sizes.
+- Check minSdk 24 compatibility and current target SDK behavior.
 - Verify the signed APK can be installed.
 - Perform a regression pass after final changes.
 
-## 5. Acceptance reporting
-
-Every phase should record:
+## 6. Acceptance reporting
 
 | Item | Allowed status |
 |---|---|
@@ -93,4 +89,4 @@ Every phase should record:
 | Device verification | Not run / Deferred / Passed / Failed |
 | Acceptance | Pending / Accepted / Rework required |
 
-The current project initialization commit does not claim that any application tests have passed.
+No test is considered passed until its execution result is available.
