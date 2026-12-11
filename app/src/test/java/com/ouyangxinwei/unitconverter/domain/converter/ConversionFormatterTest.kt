@@ -19,4 +19,11 @@ class ConversionFormatterTest {
         assertEquals("1,234.5", ConversionFormatter(locale = Locale.US).format(BigDecimal("1234.5")))
         assertEquals("1.234,5", ConversionFormatter(locale = Locale.GERMANY).format(BigDecimal("1234.5")))
     }
+    @Test fun formatsVeryLargeValuesWithoutScientificNotation() {
+        val value = BigDecimal("1000000000000000000000")
+        assertEquals(
+            "1,000,000,000,000,000,000,000",
+            ConversionFormatter(locale = Locale.US).format(value)
+        )
+    }
 }
