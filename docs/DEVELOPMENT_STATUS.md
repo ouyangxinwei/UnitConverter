@@ -29,7 +29,7 @@ Last updated: 2026-12-11
 | Phase 3 | Basic UI | Implemented; verification pending | Category/unit selectors, numeric input, live result, error feedback, and unit swap committed. |
 | Phase 4 | Core interactions | Implemented; verification pending | Clipboard copy, clear input, disabled copy state for invalid/empty input, and feedback committed. |
 | Phase 5 | Quality, localization, compatibility | Implemented; verification pending | JVM unit tests, English/Chinese/Japanese resources, and keyboard/layout refinements committed. |
-| Phase 6 | Release and handover | Not started | |
+| Phase 6 | Release and handover | Preparation implemented; verification pending | Release build configuration, environment-based signing, release guide, README, and security ignores committed. No APK generated or signed yet. |
 
 ## Phase 1 — Unit domain model
 
@@ -105,6 +105,32 @@ Implementation files:
 - UI and localization behavior have not yet been verified on devices.
 - Unit tests have been authored but not executed.
 
+## Phase 6 — Release and APK preparation
+
+### Build configuration
+
+- [x] Confirm application ID: `com.ouyangxinwei.unitconverter`.
+- [x] Confirm version name/code: `1.0.0` / `1`.
+- [x] Keep Debug build using the Android Gradle Plugin's debug signing key.
+- [x] Configure Release build type.
+- [x] Add optional release signing via `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD`.
+- [x] Keep Release unsigned when signing values are not all supplied; never fall back to the debug key.
+- [x] Keep minification and resource shrinking disabled until verified.
+- [x] Ignore local keystore files and generated release outputs.
+- [x] Document keystore generation, signing, APK verification, and installation in `docs/RELEASE_GUIDE.md`.
+- [x] Refresh README build and release instructions.
+- [ ] Generate Debug APK.
+- [ ] Generate signed Release APK.
+- [ ] Verify signature, package ID, and version metadata.
+- [ ] Install and launch on emulator and physical device.
+
+### Security and release notes
+
+- Release signing secrets must remain outside the repository.
+- The release keystore must be backed up securely.
+- An unsigned Release APK is for build verification only and must not be distributed.
+- No APK or keystore has been generated or uploaded by this phase.
+
 ## First end-to-end workflow
 
 - [x] Length category defaults to meter → centimeter.
@@ -117,14 +143,16 @@ Implementation files:
 
 ## Verification status
 
-**Build, automated test execution, emulator, and physical-device verification are pending.** No unexecuted test is claimed as passed. Source implementation through Phase 5 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
+**Build, automated test execution, APK generation/signing, emulator, and physical-device verification are pending.** No unexecuted test is claimed as passed. Source implementation through Phase 6 release preparation has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
 
 ## Immediate next actions
 
-1. When the Mac mini M2 is available, run `./gradlew test`, `./gradlew assembleDebug`, and `./gradlew assembleRelease`.
-2. Verify the first workflow: 1 m → 100 cm → copy `100 cm`.
-3. Check Chinese, Japanese, and English display, keyboard behavior, screen sizes, and font scaling.
-4. Resolve failures before Phase 6 release work.
+1. When the Mac mini M2 is available, run `./gradlew testDebugUnitTest`, `./gradlew :app:assembleDebug`, and `./gradlew :app:assembleRelease`.
+2. Follow `docs/RELEASE_GUIDE.md` to create a private release keystore and configure the four signing environment variables.
+3. Verify the signed APK with `apksigner`, inspect package/version metadata, and install it on a device.
+4. Verify the first workflow: 1 m → 100 cm → copy `100 cm`.
+5. Check Chinese, Japanese, and English display, keyboard behavior, screen sizes, and font scaling.
+6. Resolve failures before accepting the V1.0 release.
 
 ## Constraints and decisions
 
