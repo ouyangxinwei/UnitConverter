@@ -38,6 +38,14 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Every category has a valid base unit in that category.
 - All 23 initial units are represented.
 
+### ViewModel state and workflow
+- Default category and unit pair are length, meter → centimeter.
+- Input converts through the real conversion engine.
+- Swapping source and target recalculates without losing the input.
+- Changing category keeps the input and applies the new category's defaults.
+- Invalid input clears the result and disables copy.
+- Locale decimal input is parsed and converted.
+
 ## 2. Input and keyboard behavior
 
 - Confirm the decimal keyboard is shown.
