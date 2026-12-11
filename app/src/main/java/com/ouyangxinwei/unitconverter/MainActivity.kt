@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var resultUnit: TextView
     private lateinit var statusMessage: TextView
     private lateinit var copyButton: Button
+    private lateinit var clearButton: Button
     private lateinit var viewModel: UnitConverterViewModel
 
     private val categories = UnitCategory.entries.toList()
@@ -95,13 +96,16 @@ class MainActivity : Activity() {
         resultUnit = findViewById(R.id.resultUnit)
         statusMessage = findViewById(R.id.statusMessage)
         copyButton = findViewById(R.id.copyButton)
-        copyButton.isEnabled = false
+        clearButton = findViewById(R.id.clearButton)
     }
 
+    private fun createSpinnerAdapter(labels: List<String>): ArrayAdapter<String> =
+        ArrayAdapter(this, R.layout.spinner_item, labels).also {
+            it.setDropDownViewResource(R.layout.spinner_dropdown_item)
+        }
+
     private fun setupCategorySpinner() {
-        categorySpinner.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_item, categories.map(::categoryLabel)
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        categorySpinner.adapter = createSpinnerAdapter(categories.map(::categoryLabel))
     }
 
     private fun setupListeners() {
@@ -145,7 +149,7 @@ class MainActivity : Activity() {
             viewModel.swapUnits()
             renderState()
         }
-        findViewById<Button>(R.id.clearButton).setOnClickListener {
+        clearButton.setOnClickListener {
             inputField.text?.clear()
             inputField.requestFocus()
         }
@@ -174,9 +178,7 @@ class MainActivity : Activity() {
         if (displayedCategory != state.category) {
             displayedCategory = state.category
             val labels = viewModel.units.map { "${unitLabel(it)}  (${it.symbol})" }
-            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
-                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            }
+            val adapter = createSpinnerAdapter(labels)
             sourceSpinner.adapter = adapter
             targetSpinner.adapter = adapter
             categorySpinner.setSelection(categories.indexOf(state.category))
@@ -199,6 +201,8 @@ class MainActivity : Activity() {
         } ?: getString(R.string.result_unavailable)
         resultValue.text = state.result?.let(formatter::format) ?: getString(R.string.result_unavailable)
         copyButton.isEnabled = state.canCopy
+        clearButton.isEnabled = state.input.isNotEmpty()
+
         statusMessage.text = when (state.error) {
             ConversionUiError.EMPTY_INPUT -> getString(R.string.enter_value_hint)
             ConversionUiError.NONE -> getString(R.string.conversion_success)
@@ -208,6 +212,12 @@ class MainActivity : Activity() {
             ConversionUiError.INVALID_DEFINITION -> getString(R.string.error_conversion_definition)
             ConversionUiError.CALCULATION -> getString(R.string.error_calculation)
         }
+        val statusColor = when (state.error) {
+            ConversionUiError.EMPTY_INPUT -> R.color.text_secondary
+            ConversionUiError.NONE -> R.color.accent
+            else -> R.color.text_error
+        }
+        statusMessage.setTextColor(getColor(statusColor))
     }
 
     private fun copyResultToClipboard() {
