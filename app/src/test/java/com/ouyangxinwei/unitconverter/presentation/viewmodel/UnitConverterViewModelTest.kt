@@ -1,5 +1,6 @@
 package com.ouyangxinwei.unitconverter.presentation.viewmodel
 
+import com.ouyangxinwei.unitconverter.domain.model.UnitCategory
 import java.math.BigDecimal
 import java.util.Locale
 import org.junit.Assert.assertEquals
