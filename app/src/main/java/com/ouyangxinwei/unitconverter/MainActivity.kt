@@ -24,6 +24,7 @@ import com.ouyangxinwei.unitconverter.domain.model.UnitCategory
 import com.ouyangxinwei.unitconverter.domain.model.UnitDefinition
 import com.ouyangxinwei.unitconverter.presentation.viewmodel.ConversionUiError
 import com.ouyangxinwei.unitconverter.presentation.viewmodel.UnitConverterViewModel
+import kotlin.math.max
 
 class MainActivity : Activity() {
     private lateinit var categorySpinner: Spinner
@@ -49,8 +50,8 @@ class MainActivity : Activity() {
         viewModel = ViewModelProvider(this)[UnitConverterViewModel::class.java]
         bindViews()
         setupCategorySpinner()
-        setupListeners()
         renderState()
+        setupListeners()
     }
 
     private fun applyWindowInsets() {
@@ -62,11 +63,12 @@ class MainActivity : Activity() {
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
             view.setPadding(
                 initialPadding.left + bars.left,
                 initialPadding.top + bars.top,
                 initialPadding.right + bars.right,
-                initialPadding.bottom + bars.bottom
+                initialPadding.bottom + max(bars.bottom, ime.bottom)
             )
             windowInsets
         }
