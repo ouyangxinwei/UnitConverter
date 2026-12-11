@@ -9,16 +9,16 @@ import org.junit.Test
 
 class ConversionInputParserTest {
     @Test fun parsesIntegerAndDecimal() {
-        assertEquals(BigDecimal("12"), ConversionInputParser.parse("12"))
-        assertEquals(BigDecimal("12.50"), ConversionInputParser.parse("12.50"))
+        assertEquals(BigDecimal("12"), ConversionInputParser.parse("12", Locale.US))
+        assertEquals(BigDecimal("12.50"), ConversionInputParser.parse("12.50", Locale.US))
     }
 
     @Test fun trimsWhitespaceAndParsesSign() {
-        assertEquals(BigDecimal("-3.25"), ConversionInputParser.parse("  -3.25  "))
+        assertEquals(BigDecimal("-3.25"), ConversionInputParser.parse("  -3.25  ", Locale.US))
     }
 
     @Test fun parsesScientificNotationWithinBounds() {
-        assertEquals(BigDecimal("1E+3"), ConversionInputParser.parse("1e3"))
+        assertEquals(BigDecimal("1E+3"), ConversionInputParser.parse("1e3", Locale.US))
         assertInvalid("1e1001")
         assertInvalid("1e-1001")
     }
