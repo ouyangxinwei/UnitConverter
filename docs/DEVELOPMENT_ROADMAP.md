@@ -142,23 +142,30 @@ Acceptance:
 
 Goals:
 
-- Configure release build.
-- Generate signed APK.
+- Configure distinct Debug and Release build behavior.
+- Prepare optional private release signing through environment variables.
+- Keep signing credentials and generated artifacts out of Git.
+- Document keystore creation, APK build, signature verification, and installation.
 - Verify app identity and version information.
-- Update README and release notes.
-- Record known limitations and future work.
+- Update README and record known limitations.
 
 Deliverables:
 
-- Release APK.
-- Rebuildable source.
-- Updated project documentation.
+- Release build configuration with unsigned fallback when no release key is configured.
+- Release and APK build guide.
+- Updated README and development status.
+- Signed APK after a private release keystore is configured and the build is verified.
 
 Acceptance:
 
+- Debug and Release APKs can be generated in a JDK 17 / Android SDK environment.
+- A signed Release APK passes `apksigner verify`.
+- Package ID and version metadata are correct.
 - APK installs and launches on a supported device.
-- Source can be rebuilt.
+- Source can be rebuilt without committing signing credentials.
 - Release notes and known issues are recorded.
+
+Phase 6 preparation is implemented; build, signing, installation, and device verification remain pending.
 
 ## Feature expansion after V1.0
 
