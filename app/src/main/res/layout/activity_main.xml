@@ -37,6 +37,7 @@
             android:layout_height="60dp"
             android:background="@drawable/input_background"
             android:hint="@string/input_hint"
+            android:imeOptions="actionDone"
             android:inputType="numberDecimal|numberSigned"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
