@@ -71,6 +71,7 @@ Last updated: 2026-12-11
 ## Phase 7.0 — V1.0 usability refinement
 
 - [x] Restore the current input from ViewModel state when the Activity is recreated.
+- [x] Ignore the category Spinner's initial selection callback so restored unit choices are not reset.
 - [x] Keep the cursor at the end when restoring the input text.
 - [x] Make the keyboard Done action dismiss the keyboard and clear input focus.
 - [x] Associate visible field labels with their controls for accessibility services.
