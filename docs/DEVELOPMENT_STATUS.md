@@ -83,7 +83,7 @@ Last updated: 2026-12-11
 
 ### Batch 2 — layout, selectors, and input feedback
 - [x] Give the result value the full available row width and place its unit symbol below it, reducing clipping on narrow screens.
-- [x] Allow long results to wrap across two lines without hyphenation.
+- [x] Allow long results to wrap naturally without a fixed line limit, using the screen's scroll container when needed.
 - [x] Add consistent custom selected-item and dropdown text layouts for category and unit selectors.
 - [x] Increase selector touch height to 56dp.
 - [x] Enforce the parser's 64-character input limit at the EditText as well.
