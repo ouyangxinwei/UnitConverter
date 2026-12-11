@@ -9,6 +9,7 @@ class ConversionException(
     message: String
 ) : IllegalArgumentException(message) {
     enum class Code {
+        INCOMPLETE_INPUT,
         INVALID_INPUT,
         UNIT_CATEGORY_MISMATCH,
         INVALID_TEMPERATURE,
