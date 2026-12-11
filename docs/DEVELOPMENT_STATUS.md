@@ -76,8 +76,10 @@ Last updated: 2026-12-11
 - [x] Make the keyboard Done action dismiss the keyboard and clear input focus.
 - [x] Associate visible field labels with their controls for accessibility services.
 - [x] Announce result and status changes through accessibility live regions.
+- [x] Add ViewModel regression tests for initial state, conversion, swap, category defaults, invalid input, and locale decimals.
 - [x] Remove the misleading hard-coded initial target-unit symbol from the layout.
 - [ ] Verify rotation / Activity recreation, keyboard behavior, and TalkBack on device.
+- [ ] Execute the new ViewModel tests with the full JVM regression suite.
 
 ## Earlier phase summary
 
