@@ -16,8 +16,8 @@
     <string name="result_placeholder">—</string>
     <string name="result_unavailable">—</string>
     <string name="enter_value_hint">请输入要换算的数值。</string>
-    <string name="conversion_success">已自动更新换算结果。</string>
-    <string name="error_invalid_input">请输入有效数字。</string>
+    <string name="conversion_success">换算结果已自动更新。</string>
+    <string name="error_invalid_input">请输入有效数字，并使用当前语言的小数分隔符。</string>
     <string name="error_invalid_temperature">温度不能低于绝对零度。</string>
     <string name="error_category_mismatch">请选择同一类别的单位。</string>
     <string name="error_conversion_definition">无法换算所选单位。</string>
