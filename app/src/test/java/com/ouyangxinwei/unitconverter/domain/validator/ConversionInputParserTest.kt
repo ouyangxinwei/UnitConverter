@@ -28,6 +28,19 @@ class ConversionInputParserTest {
         assertEquals(BigDecimal("12.5"), ConversionInputParser.parse("12.5", Locale.US))
     }
 
+    @Test fun identifiesIntermediateInputStates() {
+        listOf("-", "+", ".", "-.", "+.", "1e", "1e+", "1e-").forEach {
+            val error = assertThrows(ConversionException::class.java) {
+                ConversionInputParser.parse(it, Locale.US)
+            }
+            assertEquals(ConversionException.Code.INCOMPLETE_INPUT, error.code)
+        }
+        val commaDecimal = assertThrows(ConversionException::class.java) {
+            ConversionInputParser.parse("-,", Locale.GERMANY)
+        }
+        assertEquals(ConversionException.Code.INCOMPLETE_INPUT, commaDecimal.code)
+    }
+
     @Test fun rejectsAmbiguousGroupingSeparators() {
         assertInvalid("1,234", Locale.US)
         assertInvalid("1.234", Locale.GERMANY)
