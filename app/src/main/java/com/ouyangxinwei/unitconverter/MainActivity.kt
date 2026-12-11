@@ -39,7 +39,7 @@ class MainActivity : Activity() {
     private lateinit var viewModel: UnitConverterViewModel
 
     private val categories = UnitCategory.entries.toList()
-    private val formatter = ConversionFormatter()
+    private lateinit var formatter: ConversionFormatter
     private var updatingSpinners = false
     private var displayedCategory: UnitCategory? = null
 
@@ -51,8 +51,10 @@ class MainActivity : Activity() {
             isAppearanceLightNavigationBars = true
         }
         setContentView(R.layout.activity_main)
+        formatter = ConversionFormatter(locale = resources.configuration.locales[0])
         applyWindowInsets()
         viewModel = ViewModelProvider(this)[UnitConverterViewModel::class.java]
+        viewModel.setInput(viewModel.state.input, resources.configuration.locales[0])
         bindViews()
         setupCategorySpinner()
         renderState()
