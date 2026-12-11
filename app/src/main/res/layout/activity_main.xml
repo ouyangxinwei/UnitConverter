@@ -24,14 +24,14 @@
             android:text="@string/screen_subtitle"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
-        <TextView style="@style/SectionLabel" android:text="@string/category_label" />
+        <TextView style="@style/SectionLabel" android:labelFor="@id/categorySpinner" android:text="@string/category_label" />
         <Spinner
             android:id="@+id/categorySpinner"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
-        <TextView style="@style/SectionLabel" android:text="@string/amount_label" />
+        <TextView style="@style/SectionLabel" android:labelFor="@id/inputValue" android:text="@string/amount_label" />
         <EditText
             android:id="@+id/inputValue"
             android:layout_width="match_parent"
@@ -53,7 +53,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="4dp"
             android:text="@string/clear_input" />
-        <TextView style="@style/SectionLabel" android:text="@string/source_unit_label" />
+        <TextView style="@style/SectionLabel" android:labelFor="@id/sourceUnitSpinner" android:text="@string/source_unit_label" />
         <Spinner
             android:id="@+id/sourceUnitSpinner"
             android:layout_width="match_parent"
@@ -68,7 +68,7 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp"
             android:text="@string/swap_units" />
-        <TextView style="@style/SectionLabel" android:text="@string/target_unit_label" />
+        <TextView style="@style/SectionLabel" android:labelFor="@id/targetUnitSpinner" android:text="@string/target_unit_label" />
         <Spinner
             android:id="@+id/targetUnitSpinner"
             android:layout_width="match_parent"
@@ -101,13 +101,14 @@
                     android:text="@string/result_placeholder"
                     android:textColor="@color/accent"
                     android:textSize="34sp"
+                    android:accessibilityLiveRegion="polite"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/resultUnit"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="cm"
+                    android:text=""
                     android:textColor="@color/text_primary"
                     android:textSize="20sp" />
             </LinearLayout>
@@ -118,7 +119,8 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/enter_value_hint"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:accessibilityLiveRegion="polite" />
             <Button
                 android:id="@+id/copyButton"
                 android:layout_width="match_parent"
