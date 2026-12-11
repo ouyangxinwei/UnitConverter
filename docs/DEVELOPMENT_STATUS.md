@@ -23,78 +23,102 @@ Last updated: 2026-12-11
 
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
-| Phase 0 | Project initialization | Implemented; verification pending | Project scaffold and wrapper committed. Gradle build and device launch have not yet been verified. |
-| Phase 1 | Unit domain model | Implemented; verification pending | Four categories and centralized 23-unit catalog are committed. |
-| Phase 2 | Conversion engine | Implemented; verification pending | Linear and temperature conversion, input parsing, result model, and display formatting committed. Build and tests have not been run. |
-| Phase 3 | Basic UI | Not started | |
-| Phase 4 | Core interactions | Not started | |
-| Phase 5 | Quality and compatibility | Not started | Test execution currently deferred |
+| Phase 0 | Project initialization | Implemented; verification pending | Project scaffold and wrapper committed. Build and device launch not yet verified. |
+| Phase 1 | Unit domain model | Implemented; verification pending | Four categories and centralized 23-unit catalog committed. |
+| Phase 2 | Conversion engine | Implemented; verification pending | Linear and temperature conversion, input parsing, result model, and display formatting committed. |
+| Phase 3 | Basic UI | Implemented; verification pending | Category/unit selectors, numeric input, live result, error feedback, and unit swap committed. |
+| Phase 4 | Core interactions | In progress / not started | Clipboard copy and additional interaction polish remain. |
+| Phase 5 | Quality and compatibility | Not started | Test execution currently deferred. |
 | Phase 6 | Release and handover | Not started | |
 
-## Phase 1 implementation snapshot
+## Phase 1 — Unit domain model
 
-- [x] Unit categories defined with stable IDs and canonical base-unit IDs.
-- [x] Unit definition model added with separate linear and temperature conversion metadata.
-- [x] Centralized catalog added for length, weight, area, and temperature (23 units).
+- [x] Four categories: length, weight/mass, area, temperature.
+- [x] Stable unit IDs and canonical base-unit IDs.
+- [x] Unit definitions separate from presentation labels.
+- [x] Central catalog containing 23 units.
 - [ ] Build and runtime verification pending.
 
-## Phase 2 implementation snapshot
+## Phase 2 — Conversion engine
 
-- [x] Linear conversion through the category's canonical base unit.
-- [x] Temperature conversion through Kelvin, including Celsius, Fahrenheit, and Kelvin.
-- [x] Reject conversion between different unit categories.
+- [x] Linear conversion through each category's canonical base unit.
+- [x] Temperature conversion through Kelvin.
+- [x] Reject cross-category conversion.
 - [x] Reject temperatures below absolute zero.
-- [x] Decimal input parser separated from conversion calculation.
-- [x] Raw calculation result separated from display formatting.
-- [x] Display formatting uses configurable maximum fractional digits (default 8), HALF_UP rounding, and removes unnecessary trailing zeros.
-- [x] Conversion engine has no Android UI dependency.
-- [ ] Compilation and build verification pending.
-- [ ] Unit tests not run (deferred by owner instruction).
+- [x] Decimal input parser separated from calculation.
+- [x] Raw result separated from display formatting.
+- [x] DECIMAL128 calculation and configurable display rounding (default 8 fraction digits).
+- [x] Engine has no Android UI dependency.
+- [ ] Compilation and numerical verification pending.
+- [ ] Unit tests not run (deferred).
 
 Implementation files:
-
 - `domain/converter/ConversionEngine.kt`
 - `domain/converter/ConversionException.kt`
 - `domain/converter/ConversionResult.kt`
 - `domain/converter/ConversionFormatter.kt`
 - `domain/validator/ConversionInputParser.kt`
 
-## Phase 0 implementation snapshot
+## Phase 3 — Basic conversion screen
 
-- [x] Root Gradle settings and plugin configuration added.
-- [x] Android application module added.
-- [x] Kotlin launcher Activity added.
-- [x] XML launcher layout and basic resources added.
-- [x] Android manifest and application theme added.
-- [x] Gradle 8.9 wrapper scripts, properties, and wrapper JAR added.
-- [ ] Gradle sync and debug build verified.
-- [ ] App installed and launched on an emulator/device.
+- [x] Replace the initialization placeholder with the conversion screen.
+- [x] Category selector for length, weight/mass, area, and temperature.
+- [x] Source and target unit selectors populated from `UnitCatalog`.
+- [x] Numeric input field.
+- [x] Automatic recalculation as the input or selected units change.
+- [x] Connect the screen to `ConversionInputParser`, `ConversionEngine`, and `ConversionFormatter`.
+- [x] Display the target unit symbol and converted value.
+- [x] Display validation and conversion error messages.
+- [x] Add source/target swap interaction.
+- [x] Add reusable XML drawable backgrounds and screen styles.
+- [ ] Build, emulator, and device verification pending.
+
+Main UI files:
+- `MainActivity.kt`
+- `res/layout/activity_main.xml`
+- `res/values/strings.xml`
+- `res/values/colors.xml`
+- `res/values/styles.xml`
+- `res/drawable/input_background.xml`
+- `res/drawable/spinner_background.xml`
+- `res/drawable/result_background.xml`
 
 ## First end-to-end workflow
 
-- [ ] Length category can be selected.
-- [ ] Meter can be selected as source.
-- [ ] Centimeter can be selected as target.
-- [ ] Input 1 produces 100.
-- [ ] Result displays as 100 cm.
-- [ ] Result can be copied.
+- [x] Length category is available and selected by default.
+- [x] Meter is selected as the default source unit.
+- [x] Centimeter is selected as the default target unit.
+- [x] Input is connected to the live conversion engine.
+- [x] Result is formatted and displayed with the target symbol.
+- [ ] Confirm on a running app that input 1 displays 100 cm.
+- [ ] Copy result to clipboard (Phase 4).
 
-## Current test and verification status
+## Phase 0 — Project initialization
 
-**Not run / deferred.** No Gradle build, emulator installation, runtime verification, or automated test execution is claimed. Phase 2 source files are committed, but compilation and numerical behavior remain to be verified when a suitable JDK/Android SDK environment is available.
+- [x] Root Gradle settings and plugin configuration.
+- [x] Android application module.
+- [x] Kotlin launcher Activity.
+- [x] XML resources and application theme.
+- [x] Gradle 8.9 wrapper scripts, properties, and wrapper JAR.
+- [ ] Gradle sync and debug build verified.
+- [ ] App installed and launched on an emulator/device.
+
+## Verification status
+
+**Build and runtime verification are still pending.** No Gradle build, emulator installation, runtime verification, or automated test execution is claimed. Source implementation through Phase 3 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
 
 ## Immediate next actions
 
-1. Implement the basic conversion screen and connect it to the Phase 2 engine.
-2. Complete the first end-to-end workflow: 1 m → 100 cm.
-3. When Mac mini M2 is available, perform Gradle sync, build, installation, and runtime verification.
+1. Implement Phase 4 interactions, beginning with copying the converted result.
+2. When the Mac mini M2 is available, perform Gradle sync, debug build, installation, and runtime verification.
+3. Verify the first workflow: 1 m → 100 cm.
 4. Resume unit and device testing before release readiness.
 
-## Known decisions and constraints
+## Constraints and decisions
 
-- Keep work on `main`.
-- Do not introduce a database or network dependency for V1.0.
+- Keep development on `main`.
+- No database or network dependency for V1.0.
 - Keep conversion logic outside the UI.
-- Temperature requires offset-aware conversion through Kelvin.
+- Temperature conversions use Kelvin as the intermediate scale.
 - Calculation precision and display rounding remain separate.
-- Test execution can be deferred temporarily, but must be revisited before claiming release readiness.
+- Tests may be deferred temporarily, but never mark unexecuted tests as passed.
