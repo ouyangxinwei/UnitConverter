@@ -5,7 +5,7 @@
     <string name="category_label">CATEGORY</string>
     <string name="amount_label">VALUE</string>
     <string name="input_hint">Enter a number</string>
-    <string name="clear_input">Clear input</string>
+    <string name="clear_input">Clear</string>
     <string name="source_unit_label">FROM</string>
     <string name="target_unit_label">TO</string>
     <string name="swap_units">Swap units</string>
@@ -16,8 +16,8 @@
     <string name="result_placeholder">—</string>
     <string name="result_unavailable">—</string>
     <string name="enter_value_hint">Enter a value to convert.</string>
-    <string name="conversion_success">Conversion updated automatically.</string>
-    <string name="error_invalid_input">Enter a valid number.</string>
+    <string name="conversion_success">Result updated automatically.</string>
+    <string name="error_invalid_input">Enter a valid number. Use the decimal separator for your language.</string>
     <string name="error_invalid_temperature">Temperature cannot be below absolute zero.</string>
     <string name="error_category_mismatch">Choose units from the same category.</string>
     <string name="error_conversion_definition">These units cannot be converted.</string>
