@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private val categories = UnitCategory.entries.toList()
     private lateinit var formatter: ConversionFormatter
     private var updatingSpinners = false
+    private var categorySelectionInitialized = false
     private var displayedCategory: UnitCategory? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,6 +107,10 @@ class MainActivity : Activity() {
     private fun setupListeners() {
         categorySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!categorySelectionInitialized) {
+                    categorySelectionInitialized = true
+                    return
+                }
                 if (!updatingSpinners) {
                     viewModel.selectCategory(categories[position])
                     renderState()
