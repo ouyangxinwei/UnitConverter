@@ -12,6 +12,7 @@ import java.util.Locale
 
 enum class ConversionUiError {
     EMPTY_INPUT,
+    NONE,
     INVALID_INPUT,
     INVALID_TEMPERATURE,
     CATEGORY_MISMATCH,
@@ -34,6 +35,8 @@ class UnitConverterViewModel : ViewModel() {
     var state: UnitConverterUiState = UnitConverterUiState()
         private set
 
+    private var inputLocale: Locale = Locale.getDefault()
+
     val units: List<UnitDefinition>
         get() = UnitCatalog.forCategory(state.category)
 
@@ -55,8 +58,9 @@ class UnitConverterViewModel : ViewModel() {
     }
 
     fun setInput(input: String, locale: Locale = Locale.getDefault()) {
+        inputLocale = locale
         state = state.copy(input = input)
-        recalculate(locale)
+        recalculate()
     }
 
     fun selectSource(unitId: String) {
@@ -88,7 +92,7 @@ class UnitConverterViewModel : ViewModel() {
 
     fun selectedTarget(): UnitDefinition? = units.firstOrNull { it.id == state.targetUnitId }
 
-    private fun recalculate(locale: Locale = Locale.getDefault()) {
+    private fun recalculate() {
         if (state.input.isBlank()) {
             state = state.copy(result = null, error = ConversionUiError.EMPTY_INPUT)
             return
@@ -99,9 +103,9 @@ class UnitConverterViewModel : ViewModel() {
                 ?: throw IllegalStateException("Source unit is unavailable.")
             val target = units.firstOrNull { it.id == state.targetUnitId }
                 ?: throw IllegalStateException("Target unit is unavailable.")
-            val value = ConversionInputParser.parse(state.input, locale)
+            val value = ConversionInputParser.parse(state.input, inputLocale)
             val result = ConversionEngine.convert(value, source, target)
-            state = state.copy(result = result.value, error = ConversionUiError.EMPTY_INPUT)
+            state = state.copy(result = result.value, error = ConversionUiError.NONE)
         } catch (exception: ConversionException) {
             val error = when (exception.code) {
                 ConversionException.Code.INVALID_INPUT -> ConversionUiError.INVALID_INPUT
