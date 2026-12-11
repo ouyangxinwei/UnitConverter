@@ -16,6 +16,7 @@
     <string name="result_placeholder">—</string>
     <string name="result_unavailable">—</string>
     <string name="enter_value_hint">Enter a value to convert.</string>
+    <string name="input_incomplete_hint">Keep typing to complete the number.</string>
     <string name="conversion_success">Result updated automatically.</string>
     <string name="error_invalid_input">Enter a valid number. Use the decimal separator for your language.</string>
     <string name="error_invalid_temperature">Temperature cannot be below absolute zero.</string>
