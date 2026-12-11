@@ -16,6 +16,9 @@ object ConversionInputParser {
 
     private val decimalPattern =
         Regex("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+    private val incompleteMantissaPattern = Regex("[+-]?\\.")
+    private val incompleteExponentPattern =
+        Regex("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)[eE][+-]?")
 
     fun parse(input: String, locale: Locale = Locale.getDefault()): BigDecimal {
         val normalizedInput = input.trim()
@@ -35,6 +38,13 @@ object ConversionInputParser {
         } else {
             normalizedInput.replace(decimalSeparator, '.')
         }
+
+        if (normalized == "+" || normalized == "-" ||
+            incompleteMantissaPattern.matches(normalized) ||
+            incompleteExponentPattern.matches(normalized)
+        ) {
+            incompleteInput()
+        }
         if (!decimalPattern.matches(normalized)) invalidInput()
 
         val exponentText = Regex("[eE]([+-]?[0-9]+)$")
@@ -50,6 +60,11 @@ object ConversionInputParser {
             invalidInput()
         }
     }
+
+    private fun incompleteInput(): Nothing = throw ConversionException(
+        ConversionException.Code.INCOMPLETE_INPUT,
+        "Continue entering the number."
+    )
 
     private fun invalidInput(): Nothing = throw ConversionException(
         ConversionException.Code.INVALID_INPUT,
