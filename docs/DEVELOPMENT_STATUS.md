@@ -42,7 +42,7 @@ Last updated: 2026-12-11
 
 ### Android 15 edge-to-edge
 - [x] Enable edge-to-edge window layout.
-- [x] Apply system-bar and display-cutout insets to the root ScrollView using AndroidX Core.
+- [x] Apply system-bar, display-cutout, and IME insets to the root ScrollView using AndroidX Core; enable resize behavior for the keyboard.
 - [ ] Verify Android 14/15, gesture/three-button navigation, and cutout devices.
 
 ### Locale-aware input
