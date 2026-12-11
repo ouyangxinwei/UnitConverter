@@ -14,13 +14,16 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModelProvider
 import com.ouyangxinwei.unitconverter.data.units.UnitCatalog
-import com.ouyangxinwei.unitconverter.domain.converter.ConversionEngine
-import com.ouyangxinwei.unitconverter.domain.converter.ConversionException
 import com.ouyangxinwei.unitconverter.domain.converter.ConversionFormatter
 import com.ouyangxinwei.unitconverter.domain.model.UnitCategory
-import com.ouyangxinwei.unitconverter.domain.model.UnitDefinition
-import com.ouyangxinwei.unitconverter.domain.validator.ConversionInputParser
+import com.ouyangxinwei.unitconverter.presentation.viewmodel.ConversionUiError
+import com.ouyangxinwei.unitconverter.presentation.viewmodel.UnitConverterViewModel
 
 class MainActivity : Activity() {
     private lateinit var categorySpinner: Spinner
@@ -31,20 +34,43 @@ class MainActivity : Activity() {
     private lateinit var resultUnit: TextView
     private lateinit var statusMessage: TextView
     private lateinit var copyButton: Button
-    private var selectedUnits: List<UnitDefinition> = emptyList()
-    private var updatingSpinners = false
-    private var hasValidResult = false
+    private lateinit var viewModel: UnitConverterViewModel
+
     private val categories = UnitCategory.entries.toList()
     private val formatter = ConversionFormatter()
+    private var updatingSpinners = false
+    private var displayedCategory: UnitCategory? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+        applyWindowInsets()
+        viewModel = ViewModelProvider(this)[UnitConverterViewModel::class.java]
         bindViews()
         setupCategorySpinner()
         setupListeners()
-        updateUnits(UnitCategory.LENGTH)
-        updateConversion()
+        renderState()
+    }
+
+    private fun applyWindowInsets() {
+        val root = findViewById<View>(R.id.rootContainer)
+        val initialPadding = Insets.of(
+            root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom
+        )
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(
+                initialPadding.left + bars.left,
+                initialPadding.top + bars.top,
+                initialPadding.right + bars.right,
+                initialPadding.bottom + bars.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(root)
     }
 
     private fun bindViews() {
@@ -68,32 +94,39 @@ class MainActivity : Activity() {
     private fun setupListeners() {
         categorySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!updatingSpinners) updateUnits(categories[position])
+                if (!updatingSpinners) {
+                    viewModel.selectCategory(categories[position])
+                    renderState()
+                }
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
+
         val unitListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                updateConversion()
+                if (updatingSpinners) return
+                val unit = viewModel.units.getOrNull(position) ?: return
+                if (parent === sourceSpinner) viewModel.selectSource(unit.id)
+                else viewModel.selectTarget(unit.id)
+                renderState()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
         sourceSpinner.onItemSelectedListener = unitListener
         targetSpinner.onItemSelectedListener = unitListener
+
         inputField.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                updateConversion()
+                viewModel.setInput(s?.toString().orEmpty(), resources.configuration.locales[0])
+                renderState()
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
+
         findViewById<Button>(R.id.swapButton).setOnClickListener {
-            val from = sourceSpinner.selectedItemPosition
-            val to = targetSpinner.selectedItemPosition
-            if (from >= 0 && to >= 0) {
-                sourceSpinner.setSelection(to)
-                targetSpinner.setSelection(from)
-            }
+            viewModel.swapUnits()
+            renderState()
         }
         findViewById<Button>(R.id.clearButton).setOnClickListener {
             inputField.text?.clear()
@@ -102,69 +135,57 @@ class MainActivity : Activity() {
         copyButton.setOnClickListener { copyResultToClipboard() }
     }
 
+    private fun renderState() {
+        val state = viewModel.state
+        updatingSpinners = true
+
+        if (displayedCategory != state.category) {
+            displayedCategory = state.category
+            val labels = viewModel.units.map { "${unitLabel(it)}  (${it.symbol})" }
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
+                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            sourceSpinner.adapter = adapter
+            targetSpinner.adapter = adapter
+            categorySpinner.setSelection(categories.indexOf(state.category))
+        }
+
+        val sourcePosition = viewModel.units.indexOfFirst { it.id == state.sourceUnitId }
+        val targetPosition = viewModel.units.indexOfFirst { it.id == state.targetUnitId }
+        if (sourcePosition >= 0 && sourceSpinner.selectedItemPosition != sourcePosition) {
+            sourceSpinner.setSelection(sourcePosition)
+        }
+        if (targetPosition >= 0 && targetSpinner.selectedItemPosition != targetPosition) {
+            targetSpinner.setSelection(targetPosition)
+        }
+        updatingSpinners = false
+
+        val target = viewModel.selectedTarget()
+        resultUnit.text = target?.symbol.orEmpty()
+        val result = state.result
+        resultValue.text = result?.let(formatter::format) ?: getString(R.string.result_unavailable)
+        copyButton.isEnabled = state.canCopy
+        statusMessage.text = when (state.error) {
+            ConversionUiError.EMPTY_INPUT -> if (state.input.isBlank()) {
+                getString(R.string.enter_value_hint)
+            } else {
+                getString(R.string.conversion_success)
+            }
+            ConversionUiError.INVALID_INPUT -> getString(R.string.error_invalid_input)
+            ConversionUiError.INVALID_TEMPERATURE -> getString(R.string.error_invalid_temperature)
+            ConversionUiError.CATEGORY_MISMATCH -> getString(R.string.error_category_mismatch)
+            ConversionUiError.INVALID_DEFINITION -> getString(R.string.error_conversion_definition)
+            ConversionUiError.CALCULATION -> getString(R.string.error_calculation)
+        }
+    }
+
     private fun copyResultToClipboard() {
-        if (!hasValidResult) return
-        val target = selectedUnits.getOrNull(targetSpinner.selectedItemPosition) ?: return
-        val textToCopy = "${resultValue.text} ${target.symbol}"
+        val result = viewModel.state.result ?: return
+        val target = viewModel.selectedTarget() ?: return
+        val textToCopy = "${formatter.format(result)} ${target.symbol}"
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.clipboard_label), textToCopy))
         Toast.makeText(this, getString(R.string.copy_success), Toast.LENGTH_SHORT).show()
-    }
-
-    private fun updateUnits(category: UnitCategory) {
-        selectedUnits = UnitCatalog.forCategory(category)
-        val labels = selectedUnits.map { "${unitLabel(it)}  (${it.symbol})" }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
-            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
-        updatingSpinners = true
-        sourceSpinner.adapter = adapter
-        targetSpinner.adapter = adapter
-        val baseIndex = selectedUnits.indexOfFirst { it.id == category.baseUnitId }.coerceAtLeast(0)
-        sourceSpinner.setSelection(baseIndex)
-        targetSpinner.setSelection(
-            selectedUnits.indexOfFirst { it.id == defaultTargetId(category) }.takeIf { it >= 0 }
-                ?: baseIndex
-        )
-        updatingSpinners = false
-        updateConversion()
-    }
-
-    private fun updateConversion() {
-        if (!::sourceSpinner.isInitialized || selectedUnits.isEmpty()) return
-        val source = selectedUnits.getOrNull(sourceSpinner.selectedItemPosition) ?: return
-        val target = selectedUnits.getOrNull(targetSpinner.selectedItemPosition) ?: return
-        val rawInput = inputField.text?.toString().orEmpty()
-        resultUnit.text = target.symbol
-        if (rawInput.isBlank()) {
-            showUnavailableResult(getString(R.string.enter_value_hint))
-            return
-        }
-        try {
-            val value = ConversionInputParser.parse(rawInput)
-            val result = ConversionEngine.convert(value, source, target)
-            resultValue.text = formatter.format(result.value)
-            statusMessage.text = getString(R.string.conversion_success)
-            hasValidResult = true
-            copyButton.isEnabled = true
-        } catch (exception: ConversionException) {
-            val message = when (exception.code) {
-                ConversionException.Code.INVALID_INPUT -> getString(R.string.error_invalid_input)
-                ConversionException.Code.INVALID_TEMPERATURE -> getString(R.string.error_invalid_temperature)
-                ConversionException.Code.UNIT_CATEGORY_MISMATCH -> getString(R.string.error_category_mismatch)
-                ConversionException.Code.INVALID_CONVERSION_DEFINITION -> getString(R.string.error_conversion_definition)
-            }
-            showUnavailableResult(message)
-        } catch (exception: ArithmeticException) {
-            showUnavailableResult(getString(R.string.error_calculation))
-        }
-    }
-
-    private fun showUnavailableResult(message: String) {
-        resultValue.text = getString(R.string.result_unavailable)
-        statusMessage.text = message
-        hasValidResult = false
-        copyButton.isEnabled = false
     }
 
     private fun categoryLabel(category: UnitCategory): String = when (category) {
@@ -174,37 +195,8 @@ class MainActivity : Activity() {
         UnitCategory.TEMPERATURE -> getString(R.string.category_temperature)
     }
 
-    private fun unitLabel(unit: UnitDefinition): String = when (unit.id) {
-        "millimeter" -> getString(R.string.unit_millimeter)
-        "centimeter" -> getString(R.string.unit_centimeter)
-        "meter" -> getString(R.string.unit_meter)
-        "kilometer" -> getString(R.string.unit_kilometer)
-        "inch" -> getString(R.string.unit_inch)
-        "foot" -> getString(R.string.unit_foot)
-        "yard" -> getString(R.string.unit_yard)
-        "mile" -> getString(R.string.unit_mile)
-        "milligram" -> getString(R.string.unit_milligram)
-        "gram" -> getString(R.string.unit_gram)
-        "kilogram" -> getString(R.string.unit_kilogram)
-        "tonne" -> getString(R.string.unit_tonne)
-        "ounce" -> getString(R.string.unit_ounce)
-        "pound" -> getString(R.string.unit_pound)
-        "square_centimeter" -> getString(R.string.unit_square_centimeter)
-        "square_meter" -> getString(R.string.unit_square_meter)
-        "hectare" -> getString(R.string.unit_hectare)
-        "square_kilometer" -> getString(R.string.unit_square_kilometer)
-        "square_foot" -> getString(R.string.unit_square_foot)
-        "acre" -> getString(R.string.unit_acre)
-        "celsius" -> getString(R.string.unit_celsius)
-        "fahrenheit" -> getString(R.string.unit_fahrenheit)
-        "kelvin" -> getString(R.string.unit_kelvin)
-        else -> unit.id
-    }
-
-    private fun defaultTargetId(category: UnitCategory): String = when (category) {
-        UnitCategory.LENGTH -> "centimeter"
-        UnitCategory.WEIGHT -> "gram"
-        UnitCategory.AREA -> "square_meter"
-        UnitCategory.TEMPERATURE -> "fahrenheit"
+    private fun unitLabel(unit: com.ouyangxinwei.unitconverter.domain.model.UnitDefinition): String {
+        val resourceId = resources.getIdentifier("unit_${unit.id}", "string", packageName)
+        return if (resourceId != 0) getString(resourceId) else unit.id
     }
 }
