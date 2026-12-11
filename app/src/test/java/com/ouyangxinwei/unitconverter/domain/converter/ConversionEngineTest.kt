@@ -59,6 +59,11 @@ class ConversionEngineTest {
             ConversionEngine.convert(BigDecimal("-273.16"), unit("celsius"), unit("kelvin"))
         }
         assertEquals(ConversionException.Code.INVALID_TEMPERATURE, error.code)
+
+        val identityError = assertThrows(ConversionException::class.java) {
+            ConversionEngine.convert(BigDecimal("-273.16"), unit("celsius"), unit("celsius"))
+        }
+        assertEquals(ConversionException.Code.INVALID_TEMPERATURE, identityError.code)
     }
 
     @Test fun rejectsDifferentCategories() {
