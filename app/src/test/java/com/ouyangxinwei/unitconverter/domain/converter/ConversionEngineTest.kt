@@ -1,6 +1,7 @@
 package com.ouyangxinwei.unitconverter.domain.converter
 
 import com.ouyangxinwei.unitconverter.data.units.UnitCatalog
+import com.ouyangxinwei.unitconverter.domain.model.UnitCategory
 import java.math.BigDecimal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -16,6 +17,42 @@ class ConversionEngineTest {
     @Test fun convertsCelsiusToKelvin() = assertDecimal("273.15", "0", "celsius", "kelvin")
     @Test fun convertsFahrenheitBackToCelsius() = assertDecimal("0", "32", "fahrenheit", "celsius")
     @Test fun acceptsAbsoluteZero() = assertDecimal("0", "-273.15", "celsius", "kelvin")
+    @Test fun supportsZeroAndNegativeLinearValues() {
+        assertDecimal("0", "0", "meter", "centimeter")
+        assertDecimal("-250", "-2.5", "meter", "centimeter")
+    }
+
+    @Test fun convertsEveryCatalogUnitToItself() {
+        UnitCatalog.all.forEach { unit ->
+            val input = if (unit.category == UnitCategory.TEMPERATURE) BigDecimal("300") else BigDecimal("123.456")
+            val result = ConversionEngine.convert(input, unit, unit).value
+            assertEquals("Identity conversion failed for ${unit.id}", 0, input.compareTo(result))
+        }
+    }
+
+    @Test fun everySameCategoryPairRoundTrips() {
+        UnitCatalog.all.groupBy { it.category }.values.forEach { categoryUnits ->
+            categoryUnits.forEach { source ->
+                val input = when (source.id) {
+                    "celsius" -> BigDecimal("25")
+                    "fahrenheit" -> BigDecimal("77")
+                    "kelvin" -> BigDecimal("298.15")
+                    else -> BigDecimal("123.456")
+                }
+                categoryUnits.forEach { target ->
+                    val converted = ConversionEngine.convert(input, source, target).value
+                    val roundTrip = ConversionEngine.convert(converted, target, source).value
+                    val tolerance = input.abs().max(BigDecimal.ONE).scaleByPowerOfTen(-24)
+                    val difference = roundTrip.subtract(input).abs()
+                    assertEquals(
+                        "Round-trip failed: ${source.id} -> ${target.id}",
+                        true,
+                        difference <= tolerance
+                    )
+                }
+            }
+        }
+    }
 
     @Test fun rejectsTemperatureBelowAbsoluteZero() {
         val error = assertThrows(ConversionException::class.java) {
