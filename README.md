@@ -13,6 +13,11 @@ The project is developed directly on the `main` branch. The priority is fast, pr
 | Language | Kotlin |
 | UI | Android XML Views |
 | Minimum Android version | Android 7.0 / API 24 |
+| Compile / target SDK | 35 / 35 |
+| Build | Gradle Kotlin DSL |
+| Android Gradle Plugin | 8.7.3 |
+| Kotlin plugin | 2.0.21 |
+| JVM target | 17 |
 | Architecture | Lightweight MVVM with clear layers |
 | Initial scope | Length, weight, area, temperature |
 | Database in V1.0 | Not required |
@@ -20,6 +25,19 @@ The project is developed directly on the `main` branch. The priority is fast, pr
 | Development branch | `main` |
 | Delivery approach | Complete engineering, staged delivery and acceptance |
 | Initial test execution | Temporarily deferred to prioritize implementation speed |
+
+## Current project state
+
+The initial Android application module and launcher screen are now in the repository. The current screen is an initialization placeholder; conversion functionality has not been implemented yet.
+
+### Open the project
+
+1. Open the repository root in Android Studio.
+2. Use JDK 17 for Gradle.
+3. Install Android SDK Platform 35.
+4. Allow Gradle sync to complete, then run the `app` configuration on an API 24+ emulator or device.
+
+The first implementation pass does not include a Gradle wrapper yet. Use Android Studio's Gradle project import/configuration; wrapper generation and a verified build remain Phase 0 follow-up items.
 
 ## First end-to-end workflow
 
