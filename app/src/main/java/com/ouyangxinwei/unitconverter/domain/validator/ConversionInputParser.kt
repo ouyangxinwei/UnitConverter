@@ -17,7 +17,7 @@ object ConversionInputParser {
     private val decimalPattern =
         Regex("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
-    fun parse(input: String, locale: Locale = Locale.US): BigDecimal {
+    fun parse(input: String, locale: Locale = Locale.getDefault()): BigDecimal {
         val normalizedInput = input.trim()
         if (normalizedInput.isEmpty() || normalizedInput.length > MAX_INPUT_LENGTH) {
             invalidInput()
