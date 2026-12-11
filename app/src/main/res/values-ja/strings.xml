@@ -17,7 +17,7 @@
     <string name="result_unavailable">—</string>
     <string name="enter_value_hint">変換する数値を入力してください。</string>
     <string name="conversion_success">変換結果を自動更新しました。</string>
-    <string name="error_invalid_input">有効な数値を入力してください。</string>
+    <string name="error_invalid_input">有効な数値を入力してください。小数点には現在の言語の区切り記号を使用してください。</string>
     <string name="error_invalid_temperature">絶対零度未満の温度は指定できません。</string>
     <string name="error_category_mismatch">同じカテゴリの単位を選択してください。</string>
     <string name="error_conversion_definition">選択した単位は変換できません。</string>
