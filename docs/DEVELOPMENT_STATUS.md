@@ -31,7 +31,7 @@ Last updated: 2026-12-11
 | Phase 5 | Localization and automated test implementation | Done | Tests not run |
 | Phase 6 | Release configuration and guide | Done | APK not built or signed |
 | Phase 6.1 | V1.0 quality fixes | Implemented on main | Build, tests, and device verification pending |
-| Phase 7.0 | V1.0 usability refinement | Two implementation batches complete | Build, tests, and device verification pending |
+| Phase 7.0 | V1.0 usability refinement | Three implementation batches complete | Build, tests, and device verification pending |
 
 ## Phase 6.1 — V1.0 quality fixes
 
@@ -93,6 +93,17 @@ Last updated: 2026-12-11
 - [x] Add a regression test for very large formatted values.
 - [ ] Verify long unit names, large font scaling, and narrow-screen layouts on device.
 
+### Batch 3 — conversion boundaries and state consistency
+- [x] Distinguish incomplete numeric input (for example `-`, `.`, `1e+`) from malformed input.
+- [x] Keep the result empty and Copy disabled while the input is incomplete; show a neutral localized hint instead of an error.
+- [x] Keep genuinely malformed input and below-absolute-zero temperatures as errors.
+- [x] Verify absolute-zero conversions across Celsius, Fahrenheit, and Kelvin in regression test cases.
+- [x] Cover negative temperatures above absolute zero, including -40 °C / -40 °F.
+- [x] Cover swapping units while a valid or invalid temperature is present.
+- [x] Cover repeated category changes while retaining the entered value and applying each category's default units.
+- [ ] Execute the expanded JVM test suite.
+- [ ] Verify sign, decimal, and exponent entry on device keyboards.
+
 ## Earlier phase summary
 
 - Four categories and 23 unit definitions are centralized in `UnitCatalog`.
@@ -104,7 +115,7 @@ Last updated: 2026-12-11
 
 ## Known verification gaps
 
-- No Gradle build has been run after the recent quality changes.
+- No Gradle build has been run after the recent quality changes, including the boundary-interaction batch.
 - Automated tests have been authored but not executed.
 - No Debug or Release APK has been generated.
 - No emulator or physical-device installation has been performed.
