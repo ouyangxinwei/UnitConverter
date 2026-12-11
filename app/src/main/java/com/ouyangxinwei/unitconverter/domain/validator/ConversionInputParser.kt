@@ -7,9 +7,8 @@ import java.util.Locale
 /**
  * Parses decimal input using the active locale's decimal separator.
  *
- * Grouping separators are intentionally not accepted in input because they are
- * ambiguous across locales (for example, "1,234"). Display formatting may group
- * large numbers independently.
+ * Grouping separators are intentionally rejected to avoid ambiguous input such
+ * as "1,234" (decimal in some locales, thousands grouping in others).
  */
 object ConversionInputParser {
     private const val MAX_INPUT_LENGTH = 64
@@ -24,21 +23,25 @@ object ConversionInputParser {
             invalidInput()
         }
 
-        val decimalSeparator = java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator
-        val normalized = when {
-            decimalSeparator == '.' -> normalizedInput
-            normalizedInput.contains(decimalSeparator) && normalizedInput.contains('.') -> invalidInput()
-            normalizedInput.contains(decimalSeparator) ->
-                normalizedInput.replace(decimalSeparator, '.')
-            else -> normalizedInput
+        val symbols = java.text.DecimalFormatSymbols.getInstance(locale)
+        val decimalSeparator = symbols.decimalSeparator
+        val groupingSeparator = symbols.groupingSeparator
+        if (groupingSeparator != decimalSeparator && normalizedInput.contains(groupingSeparator)) {
+            invalidInput()
         }
 
+        val normalized = if (decimalSeparator == '.') {
+            normalizedInput
+        } else {
+            normalizedInput.replace(decimalSeparator, '.')
+        }
         if (!decimalPattern.matches(normalized)) invalidInput()
 
-        val exponent = Regex("[eE]([+-]?[0-9]+)$")
-            .find(normalized)?.groupValues?.get(1)?.toIntOrNull()
-        if (exponent != null && kotlin.math.abs(exponent.toLong()) > MAX_ABS_EXPONENT) {
-            invalidInput()
+        val exponentText = Regex("[eE]([+-]?[0-9]+)$")
+            .find(normalized)?.groupValues?.get(1)
+        if (exponentText != null) {
+            val exponent = exponentText.toIntOrNull() ?: invalidInput()
+            if (kotlin.math.abs(exponent.toLong()) > MAX_ABS_EXPONENT) invalidInput()
         }
 
         return try {
