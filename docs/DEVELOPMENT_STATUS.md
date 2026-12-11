@@ -27,7 +27,7 @@ Last updated: 2026-12-11
 | Phase 1 | Unit domain model | Implemented; verification pending | Four categories and centralized 23-unit catalog committed. |
 | Phase 2 | Conversion engine | Implemented; verification pending | Linear and temperature conversion, input parsing, result model, and display formatting committed. |
 | Phase 3 | Basic UI | Implemented; verification pending | Category/unit selectors, numeric input, live result, error feedback, and unit swap committed. |
-| Phase 4 | Core interactions | In progress / not started | Clipboard copy and additional interaction polish remain. |
+| Phase 4 | Core interactions | Implemented; verification pending | Clipboard copy, clear input, disabled copy state for invalid/empty input, and feedback committed. |
 | Phase 5 | Quality and compatibility | Not started | Test execution currently deferred. |
 | Phase 6 | Release and handover | Not started | |
 
@@ -83,6 +83,20 @@ Main UI files:
 - `res/drawable/spinner_background.xml`
 - `res/drawable/result_background.xml`
 
+## Phase 4 — Core interactions
+
+- [x] Copy the formatted conversion result and target unit symbol to the Android clipboard.
+- [x] Show a success Toast after copying.
+- [x] Disable the copy action when input is empty or conversion is invalid.
+- [x] Clear the input field and let the existing text listener reset the displayed result and validation state.
+- [x] Keep result validity synchronized with each recalculation.
+- [ ] Build and runtime verification pending.
+
+Implementation details:
+- Clipboard access is handled by `MainActivity` using Android's `ClipboardManager` and `ClipData`.
+- No storage, database, network, or additional dependency was introduced.
+- Copy payload is the displayed formatted number followed by the selected target unit symbol (for example, `100 cm`).
+
 ## First end-to-end workflow
 
 - [x] Length category is available and selected by default.
@@ -90,8 +104,9 @@ Main UI files:
 - [x] Centimeter is selected as the default target unit.
 - [x] Input is connected to the live conversion engine.
 - [x] Result is formatted and displayed with the target symbol.
+- [x] Copy action is implemented.
 - [ ] Confirm on a running app that input 1 displays 100 cm.
-- [ ] Copy result to clipboard (Phase 4).
+- [ ] Confirm clipboard contains `100 cm` after tapping Copy result.
 
 ## Phase 0 — Project initialization
 
@@ -105,14 +120,13 @@ Main UI files:
 
 ## Verification status
 
-**Build and runtime verification are still pending.** No Gradle build, emulator installation, runtime verification, or automated test execution is claimed. Source implementation through Phase 3 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
+**Build and runtime verification are still pending.** No Gradle build, emulator installation, runtime verification, or automated test execution is claimed. Source implementation through Phase 4 has been committed, but compilation and behavior must be confirmed in a suitable JDK 17 / Android SDK environment.
 
 ## Immediate next actions
 
-1. Implement Phase 4 interactions, beginning with copying the converted result.
-2. When the Mac mini M2 is available, perform Gradle sync, debug build, installation, and runtime verification.
-3. Verify the first workflow: 1 m → 100 cm.
-4. Resume unit and device testing before release readiness.
+1. When the Mac mini M2 is available, perform Gradle sync, debug build, installation, and runtime verification.
+2. Verify the first workflow: 1 m → 100 cm → copy `100 cm`.
+3. Resume unit and device testing before release readiness.
 
 ## Constraints and decisions
 
