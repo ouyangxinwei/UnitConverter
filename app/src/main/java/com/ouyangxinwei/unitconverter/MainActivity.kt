@@ -7,6 +7,9 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -141,11 +144,26 @@ class MainActivity : Activity() {
             inputField.text?.clear()
             inputField.requestFocus()
         }
+        inputField.setOnEditorActionListener { view, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                    .hideSoftInputFromWindow(view.windowToken, 0)
+                view.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
+
         copyButton.setOnClickListener { copyResultToClipboard() }
     }
 
     private fun renderState() {
         val state = viewModel.state
+        if (inputField.text.toString() != state.input) {
+            inputField.setText(state.input)
+            inputField.setSelection(inputField.text.length)
+        }
         updatingSpinners = true
 
         if (displayedCategory != state.category) {
@@ -171,6 +189,9 @@ class MainActivity : Activity() {
 
         val target = viewModel.selectedTarget()
         resultUnit.text = target?.symbol.orEmpty()
+        resultValue.contentDescription = state.result?.let {
+            "${formatter.format(it)} ${target?.symbol.orEmpty()}"
+        } ?: getString(R.string.result_unavailable)
         resultValue.text = state.result?.let(formatter::format) ?: getString(R.string.result_unavailable)
         copyButton.isEnabled = state.canCopy
         statusMessage.text = when (state.error) {
