@@ -13,6 +13,7 @@ Last updated: 2026-12-11
 - Compile / target SDK: 35 / 35
 - Android Gradle Plugin: 8.7.3
 - Kotlin plugin: 2.0.21
+- Gradle wrapper: 8.9
 - JVM target: 17
 - Development priority: speed and practical implementation
 - Delivery approach: staged implementation and acceptance
@@ -22,7 +23,7 @@ Last updated: 2026-12-11
 
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
-| Phase 0 | Project initialization | In progress | Android Gradle project and launcher placeholder committed. Gradle wrapper, sync/build, install, and launch verification remain. |
+| Phase 0 | Project initialization | In progress | Android Gradle project, launcher placeholder, and Gradle wrapper committed. Build and runtime verification remain. |
 | Phase 1 | Unit domain model | Not started | |
 | Phase 2 | Conversion engine | Not started | |
 | Phase 3 | Basic UI | Not started | |
@@ -37,7 +38,7 @@ Last updated: 2026-12-11
 - [x] Kotlin launcher Activity added.
 - [x] XML launcher layout and basic resources added.
 - [x] Android manifest and application theme added.
-- [ ] Gradle wrapper added.
+- [x] Gradle 8.9 wrapper scripts, properties, and wrapper JAR added.
 - [ ] Gradle sync and debug build verified.
 - [ ] App installed and launched on an emulator/device.
 
@@ -52,13 +53,13 @@ Last updated: 2026-12-11
 
 ## Current test and verification status
 
-**Not run / deferred.** The source scaffold has been committed, but no Gradle build, emulator installation, or runtime verification is claimed. No application test result is claimed.
+**Not run / deferred.** The source scaffold and build configuration have been committed, but no Gradle build, emulator installation, or runtime verification is claimed. No application test result is claimed.
 
 ## Immediate next actions
 
-1. Add the Gradle wrapper and verify Gradle sync/build.
-2. Launch the placeholder app on an emulator or device.
-3. Mark Phase 0 complete only after the project builds and launches.
+1. Open the project in Android Studio and sync Gradle.
+2. Build the debug APK and launch the placeholder app on an emulator or device.
+3. Mark Phase 0 complete after successful build and launch.
 4. Implement the length unit definitions and first conversion workflow.
 
 ## Known decisions and constraints
