@@ -42,17 +42,10 @@ android {
         getByName("debug") {
             // Debug builds use the Android Gradle Plugin's default debug key.
         }
-
         getByName("release") {
-            // Keep shrinking disabled until release behavior has been verified.
             isMinifyEnabled = false
             isShrinkResources = false
-
-            // Without all signing environment variables, assembleRelease creates
-            // an unsigned APK. Never silently sign a production build with debug keys.
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -67,5 +60,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     testImplementation("junit:junit:4.13.2")
 }
