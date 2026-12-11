@@ -2,53 +2,51 @@
 
 ## Current execution decision
 
-The project owner has prioritized implementation speed and authorized temporarily deferring test execution.
+Implementation speed remains the priority. Test execution may be deferred temporarily, but every test must remain marked as not run until it is actually executed.
 
-- Automated tests are implemented as local JVM tests where possible.
-- Do not block implementation on running the full suite during this approved period.
-- Record tests as **not run / deferred** until they are actually executed.
-- Never describe deferred tests as passed.
+- Automated tests are local JVM tests where possible.
+- Do not claim a test passed without an execution result.
+- Build, emulator, and physical-device verification are separate acceptance items.
 
 ## 1. Automated unit tests
 
-Test source location: `app/src/test/java/com/ouyangxinwei/unitconverter/`
+Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 
 ### Conversion engine
-
-- Length: 1 m = 100 cm; 1 in = 2.54 cm.
-- Weight: 1 kg = 1000 g.
-- Area: 1 ha = 10000 m².
-- Temperature: 0 °C = 32 °F; 0 °C = 273.15 K.
-- Absolute zero is accepted; values below it are rejected.
-- Cross-category conversions are rejected.
+- Common length, weight, area, and temperature examples.
+- Every catalog unit converted to itself.
+- Every same-category source/target pair round-tripped back to the original value within a defined precision tolerance.
+- Positive, negative, and zero linear values.
+- Absolute zero accepted; below absolute zero rejected.
+- Cross-category conversions rejected.
 
 ### Input parser
-
-- Integers, decimals, signed values, surrounding whitespace, and scientific notation.
-- Empty and whitespace-only values.
-- Malformed decimals, repeated signs, alphabetic input, and comma decimal input.
-- Current input contract uses a dot (.) as decimal separator.
+- Integers, decimals, signs, whitespace, and scientific notation.
+- Locale decimal separator, including comma-decimal locales.
+- Reject grouping separators to avoid locale ambiguity.
+- Reject malformed values, empty values, and overlong input.
+- Reject scientific-notation exponents whose absolute value exceeds 1000.
 
 ### Result formatter
-
 - Trailing zero removal.
-- Configurable HALF_UP rounding.
+- HALF_UP rounding.
 - Negative-zero normalization.
 - Locale-aware grouping and decimal symbols.
 
 ### Unit catalog
-
 - Unique unit IDs.
 - Every category has a valid base unit in that category.
 - All 23 initial units are represented.
 
 ## 2. Input and keyboard behavior
 
-- Confirm the decimal keyboard is shown for the input field.
+- Confirm the decimal keyboard is shown.
 - Confirm the Done action is available.
 - Confirm negative and decimal values can be entered.
+- Confirm locale decimal separator matches parser behavior.
 - Confirm incomplete input while typing displays a validation state without crashing.
-- The parser currently accepts a dot (.) as the decimal separator. Localized comma-decimal entry is not supported in this release.
+
+Input policy: decimal separator follows the active app locale. Grouping separators are deliberately not accepted in the input field; formatted output may still use locale grouping.
 
 ## 3. UI and interaction verification
 
@@ -60,27 +58,35 @@ Test source location: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Copy result, including target symbol.
 - Copy disabled for empty or invalid input.
 - Correct empty and error states.
+- Activity recreation retains ViewModel state.
 - Small screen, landscape, and larger font/display scaling.
 
-## 4. Localization
+## 4. Edge-to-edge and device compatibility
 
-- Default English resources: `app/src/main/res/values/strings.xml`.
-- Simplified Chinese resources: `app/src/main/res/values-zh/strings.xml`.
-- Japanese resources: `app/src/main/res/values-ja/strings.xml`.
-- Verify all resource keys exist in all three locales and labels fit the screen.
+- Android 14 and Android 15.
+- Gesture navigation and three-button navigation.
+- Display cutout / camera hole devices.
+- Top and bottom content remains clear of system bars.
+- Scroll behavior and keyboard resize behavior.
 
-## 5. Device and release verification
+## 5. Localization
 
-Before a stable release:
+- English: `app/src/main/res/values/strings.xml`.
+- Simplified Chinese: `app/src/main/res/values-zh/strings.xml`.
+- Japanese: `app/src/main/res/values-ja/strings.xml`.
+- Verify resource keys match and translated labels fit the screen.
+
+## 6. Release verification
 
 - Build Debug and Release variants.
+- Verify APK package ID, version code, and version name.
+- Verify Release signing with `apksigner`.
 - Install and launch on an emulator.
 - Install and launch on at least one physical device.
-- Check minSdk 24 compatibility and current target SDK behavior.
-- Verify the signed APK can be installed.
+- Verify the launcher icon and app label.
 - Perform a regression pass after final changes.
 
-## 6. Acceptance reporting
+## 7. Acceptance reporting
 
 | Item | Allowed status |
 |---|---|
