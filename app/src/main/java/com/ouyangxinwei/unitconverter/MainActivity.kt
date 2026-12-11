@@ -19,9 +19,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
-import com.ouyangxinwei.unitconverter.data.units.UnitCatalog
 import com.ouyangxinwei.unitconverter.domain.converter.ConversionFormatter
 import com.ouyangxinwei.unitconverter.domain.model.UnitCategory
+import com.ouyangxinwei.unitconverter.domain.model.UnitDefinition
 import com.ouyangxinwei.unitconverter.presentation.viewmodel.ConversionUiError
 import com.ouyangxinwei.unitconverter.presentation.viewmodel.UnitConverterViewModel
 
@@ -162,15 +162,11 @@ class MainActivity : Activity() {
 
         val target = viewModel.selectedTarget()
         resultUnit.text = target?.symbol.orEmpty()
-        val result = state.result
-        resultValue.text = result?.let(formatter::format) ?: getString(R.string.result_unavailable)
+        resultValue.text = state.result?.let(formatter::format) ?: getString(R.string.result_unavailable)
         copyButton.isEnabled = state.canCopy
         statusMessage.text = when (state.error) {
-            ConversionUiError.EMPTY_INPUT -> if (state.input.isBlank()) {
-                getString(R.string.enter_value_hint)
-            } else {
-                getString(R.string.conversion_success)
-            }
+            ConversionUiError.EMPTY_INPUT -> getString(R.string.enter_value_hint)
+            ConversionUiError.NONE -> getString(R.string.conversion_success)
             ConversionUiError.INVALID_INPUT -> getString(R.string.error_invalid_input)
             ConversionUiError.INVALID_TEMPERATURE -> getString(R.string.error_invalid_temperature)
             ConversionUiError.CATEGORY_MISMATCH -> getString(R.string.error_category_mismatch)
@@ -195,7 +191,7 @@ class MainActivity : Activity() {
         UnitCategory.TEMPERATURE -> getString(R.string.category_temperature)
     }
 
-    private fun unitLabel(unit: com.ouyangxinwei.unitconverter.domain.model.UnitDefinition): String {
+    private fun unitLabel(unit: UnitDefinition): String {
         val resourceId = resources.getIdentifier("unit_${unit.id}", "string", packageName)
         return if (resourceId != 0) getString(resourceId) else unit.id
     }
