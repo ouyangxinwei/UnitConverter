@@ -5,10 +5,14 @@
     <string name="category_label">CATEGORY</string>
     <string name="amount_label">VALUE</string>
     <string name="input_hint">Enter a number</string>
+    <string name="clear_input">Clear input</string>
     <string name="source_unit_label">FROM</string>
     <string name="target_unit_label">TO</string>
     <string name="swap_units">Swap units</string>
     <string name="result_label">CONVERTED VALUE</string>
+    <string name="copy_result">Copy result</string>
+    <string name="clipboard_label">Unit conversion result</string>
+    <string name="copy_success">Result copied to clipboard.</string>
     <string name="result_placeholder">—</string>
     <string name="result_unavailable">—</string>
     <string name="enter_value_hint">Enter a value to convert.</string>
