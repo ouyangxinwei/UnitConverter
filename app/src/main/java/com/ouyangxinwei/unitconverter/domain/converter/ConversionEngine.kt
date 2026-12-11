@@ -55,6 +55,17 @@ object ConversionEngine {
             )
         }
 
+        // Preserve the exact input for identity conversions after validating
+        // temperature boundaries; this avoids needless DECIMAL128 round-off.
+        if (sourceUnit.id == targetUnit.id) {
+            return ConversionResult(
+                inputValue = value,
+                sourceUnit = sourceUnit,
+                targetUnit = targetUnit,
+                value = value
+            )
+        }
+
         val converted = when (val definition = targetUnit.conversion) {
             is ConversionDefinition.Linear -> {
                 if (sourceUnit.conversion !is ConversionDefinition.Linear) {
