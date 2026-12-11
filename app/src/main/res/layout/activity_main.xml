@@ -28,7 +28,7 @@
         <Spinner
             android:id="@+id/categorySpinner"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="56dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
         <TextView style="@style/SectionLabel" android:labelFor="@id/inputValue" android:text="@string/amount_label" />
@@ -40,6 +40,7 @@
             android:hint="@string/input_hint"
             android:imeOptions="actionDone"
             android:inputType="numberDecimal|numberSigned"
+            android:maxLength="64"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:singleLine="true"
@@ -57,7 +58,7 @@
         <Spinner
             android:id="@+id/sourceUnitSpinner"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="56dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
         <Button
@@ -72,7 +73,7 @@
         <Spinner
             android:id="@+id/targetUnitSpinner"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="56dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
         <LinearLayout
@@ -88,30 +89,27 @@
                 android:text="@string/result_label"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
-            <LinearLayout
+            <TextView
+                android:id="@+id/resultValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/resultValue"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/result_placeholder"
-                    android:textColor="@color/accent"
-                    android:textSize="34sp"
-                    android:accessibilityLiveRegion="polite"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/resultUnit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text=""
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp" />
-            </LinearLayout>
+                android:layout_marginTop="8dp"
+                android:breakStrategy="simple"
+                android:hyphenationFrequency="none"
+                android:maxLines="2"
+                android:text="@string/result_placeholder"
+                android:textColor="@color/accent"
+                android:textSize="34sp"
+                android:textStyle="bold"
+                android:accessibilityLiveRegion="polite" />
+            <TextView
+                android:id="@+id/resultUnit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text=""
+                android:textColor="@color/text_primary"
+                android:textSize="20sp" />
             <TextView
                 android:id="@+id/statusMessage"
                 android:layout_width="match_parent"
