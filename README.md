@@ -17,6 +17,7 @@ The project is developed directly on the `main` branch. The priority is fast, pr
 | Build | Gradle Kotlin DSL |
 | Android Gradle Plugin | 8.7.3 |
 | Kotlin plugin | 2.0.21 |
+| Gradle wrapper | 8.9 |
 | JVM target | 17 |
 | Architecture | Lightweight MVVM with clear layers |
 | Initial scope | Length, weight, area, temperature |
@@ -28,16 +29,30 @@ The project is developed directly on the `main` branch. The priority is fast, pr
 
 ## Current project state
 
-The initial Android application module and launcher screen are now in the repository. The current screen is an initialization placeholder; conversion functionality has not been implemented yet.
+The initial Android application module, launcher Activity, XML screen, resources, and Gradle wrapper are committed. The current screen is an initialization placeholder; conversion functionality has not been implemented yet.
 
-### Open the project
+### Build and run
 
-1. Open the repository root in Android Studio.
-2. Use JDK 17 for Gradle.
-3. Install Android SDK Platform 35.
-4. Allow Gradle sync to complete, then run the `app` configuration on an API 24+ emulator or device.
+Requirements:
+- Android Studio with Android SDK Platform 35 installed.
+- JDK 17 for Gradle.
+- An API 24+ emulator or Android device.
 
-The first implementation pass does not include a Gradle wrapper yet. Use Android Studio's Gradle project import/configuration; wrapper generation and a verified build remain Phase 0 follow-up items.
+From the repository root on Windows:
+
+```bat
+gradlew.bat :app:assembleDebug
+```
+
+On macOS/Linux:
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+Then open the repository root in Android Studio and run the `app` configuration, or install the generated debug APK from `app/build/outputs/apk/debug/`.
+
+> The source scaffold has been committed, but a Gradle build and emulator/device launch have not yet been executed in this environment. See [development status](docs/DEVELOPMENT_STATUS.md).
 
 ## First end-to-end workflow
 
