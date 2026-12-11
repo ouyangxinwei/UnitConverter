@@ -5,5 +5,6 @@
     <color name="text_primary">#202124</color>
     <color name="text_secondary">#5F6368</color>
     <color name="accent">#356AE6</color>
+    <color name="text_error">#B3261E</color>
     <color name="control_border">#DADCE0</color>
 </resources>
