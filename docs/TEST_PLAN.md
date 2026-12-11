@@ -17,13 +17,15 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Every catalog unit converted to itself.
 - Every same-category source/target pair round-tripped back to the original value within a defined precision tolerance.
 - Positive, negative, and zero linear values.
-- Absolute zero accepted; below absolute zero rejected.
+- Absolute zero accepted and below absolute zero rejected in Celsius, Fahrenheit, and Kelvin.
+- Negative temperatures above absolute zero, including -40 °C / -40 °F.
 - Cross-category conversions rejected.
 
 ### Input parser
 - Integers, decimals, signs, whitespace, and scientific notation.
 - Locale decimal separator, including comma-decimal locales.
 - Reject grouping separators to avoid locale ambiguity.
+- Distinguish incomplete typing states (sign-only, decimal-only, and unfinished exponent) from malformed values.
 - Reject malformed values, empty values, and overlong input.
 - Reject scientific-notation exponents whose absolute value exceeds 1000.
 
@@ -46,6 +48,10 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Changing category keeps the input and applies the new category's defaults.
 - Invalid input clears the result and disables copy.
 - Locale decimal input is parsed and converted.
+- Intermediate input clears any stale result, disables copy, and shows a neutral hint.
+- A later valid input restores the conversion result.
+- Temperature errors remain invalid after swapping units until the input is corrected.
+- Repeated category changes preserve the input, select the new category's defaults, and recalculate consistently.
 
 ## 2. Input and keyboard behavior
 
@@ -55,7 +61,8 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Confirm locale decimal separator matches parser behavior.
 - Confirm the EditText prevents input beyond 64 characters.
 - Confirm Clear is disabled for empty input and enabled after typing.
-- Confirm incomplete input while typing displays a validation state without crashing.
+- Confirm incomplete input while typing displays a neutral continuation hint, clears stale output, and disables Copy.
+- Confirm malformed input displays an error, not the neutral incomplete-input hint.
 
 Input policy: decimal separator follows the active app locale. Grouping separators are deliberately not accepted in the input field; formatted output may still use locale grouping.
 
@@ -69,7 +76,7 @@ Input policy: decimal separator follows the active app locale. Grouping separato
 - Clear input.
 - Copy result, including target symbol.
 - Copy disabled for empty or invalid input.
-- Correct empty and error states; error status is visually distinct from neutral and successful feedback.
+- Correct empty, incomplete, and error states; incomplete input is neutral, errors are distinct, and successful feedback remains distinct.
 - Long formatted results and unit symbols remain readable on narrow screens.
 - Activity recreation retains ViewModel state.
 - Small screen, landscape, and larger font/display scaling.
