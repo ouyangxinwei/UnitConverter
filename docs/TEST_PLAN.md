@@ -32,6 +32,7 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - HALF_UP rounding.
 - Negative-zero normalization.
 - Locale-aware grouping and decimal symbols.
+- Very large values remain in ordinary decimal notation and are grouped according to locale.
 
 ### Unit catalog
 - Unique unit IDs.
@@ -52,6 +53,8 @@ Test source: `app/src/test/java/com/ouyangxinwei/unitconverter/`
 - Confirm the Done action is available.
 - Confirm negative and decimal values can be entered.
 - Confirm locale decimal separator matches parser behavior.
+- Confirm the EditText prevents input beyond 64 characters.
+- Confirm Clear is disabled for empty input and enabled after typing.
 - Confirm incomplete input while typing displays a validation state without crashing.
 
 Input policy: decimal separator follows the active app locale. Grouping separators are deliberately not accepted in the input field; formatted output may still use locale grouping.
@@ -60,12 +63,14 @@ Input policy: decimal separator follows the active app locale. Grouping separato
 
 - Category switching and unit list refresh.
 - Source and target selection.
+- Unit selectors show localized names and symbols in both collapsed and dropdown states.
 - Real-time conversion.
 - Swap units.
 - Clear input.
 - Copy result, including target symbol.
 - Copy disabled for empty or invalid input.
-- Correct empty and error states.
+- Correct empty and error states; error status is visually distinct from neutral and successful feedback.
+- Long formatted results and unit symbols remain readable on narrow screens.
 - Activity recreation retains ViewModel state.
 - Small screen, landscape, and larger font/display scaling.
 
@@ -83,6 +88,7 @@ Input policy: decimal separator follows the active app locale. Grouping separato
 - Simplified Chinese: `app/src/main/res/values-zh/strings.xml`.
 - Japanese: `app/src/main/res/values-ja/strings.xml`.
 - Verify resource keys match and translated labels fit the screen.
+- Verify decimal keyboard and decimal separator behavior for each locale.
 
 ## 6. Release verification
 
